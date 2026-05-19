@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CleanStream Enhanced v3.0</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#1D9E75;--teal-dark:#0F6E56;--teal-deep:#085041;
+  --teal-light:#E1F5EE;--teal-mid:#9FE1CB;--teal-pale:#C8EFE2;
+  --amber:#EF9F27;--amber-bg:#FAEEDA;--amber-text:#854F0B;
+  --red:#E24B4A;--red-bg:#FCEBEB;--red-text:#A32D2D;
+  --critical:#C0392B;--critical-bg:#FDECEA;--critical-text:#922B21;
+  --blue:#378ADD;--blue-bg:#E6F1FB;--blue-text:#185FA5;
+  --purple:#7F77DD;--purple-bg:#EEEDFE;--purple-text:#3C3489;
+  --green:#639922;--green-bg:#EAF3DE;--green-text:#27500A;
+  --orange:#E07B3A;--orange-bg:#FDF0E8;--orange-text:#7D3A10;
+  --brgy:#C97B2A;--brgy-dark:#935515;--brgy-deep:#5C340D;
+  --brgy-light:#FDF0E0;--brgy-mid:#F2C27A;--brgy-bg:#FDF5EB;
+  --brgy-border:rgba(201,123,42,0.22);
+  --gray-bg:#F5F5F3;--gray-mid:#D3D1C7;--gray-muted:#888780;--gray-hint:#B4B2A9;
+  --text-primary:#1A1A18;--text-secondary:#5F5E5A;--text-muted:#888780;--text-hint:#B4B2A9;
+  --border:rgba(0,0,0,0.10);--border-mid:rgba(0,0,0,0.15);--white:#FFFFFF;
+}
+body{background:#EAEAE6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 40px}
+h1.app-title{font-size:13px;font-weight:500;color:var(--teal-dark);letter-spacing:.04em;margin-bottom:4px;text-align:center}
+p.app-sub{font-size:11px;color:var(--gray-muted);text-align:center;margin-bottom:24px}
+.phone{width:300px;background:var(--white);border-radius:44px;border:1.5px solid rgba(0,0,0,0.18);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,0.14);position:relative}
+.topbar{height:36px;background:var(--white);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.notch{width:80px;height:14px;background:var(--gray-bg);border-radius:0 0 12px 12px}
+.sc{flex:1;position:relative;overflow:hidden;min-height:580px}
+.s{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--gray-bg);opacity:0;pointer-events:none;transition:opacity .22s ease,transform .22s ease;transform:translateX(28px)}
+.s.on{opacity:1;pointer-events:all;transform:translateX(0)}
+.sh{background:var(--white);padding:12px 16px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;border-bottom:.5px solid var(--border)}
+.st{font-size:16px;font-weight:500;color:var(--text-primary)}
+.ss{font-size:11px;color:var(--text-muted);margin-top:1px}
+.sb{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 16px 12px;display:flex;flex-direction:column;gap:10px;scrollbar-width:none}
+.sb::-webkit-scrollbar{display:none}
+.ibt{width:34px;height:34px;border-radius:50%;background:var(--gray-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:background .15s;position:relative}
+.ibt:hover{background:var(--gray-mid)}
+.ibt svg{width:16px;height:16px;fill:none;stroke:var(--text-muted);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.npip{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--white)}
+.bbtn{width:34px;height:34px;border-radius:50%;background:var(--gray-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:background .15s}
+.bbtn:hover{background:var(--gray-mid)}
+.bbtn svg{width:16px;height:16px;fill:none;stroke:var(--text-muted);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.badge{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;flex-shrink:0}
+.bh{background:var(--red-bg);color:var(--red-text)}
+.bm{background:var(--amber-bg);color:var(--amber-text)}
+.bl{background:var(--teal-light);color:var(--teal-dark)}
+.bp{background:var(--blue-bg);color:var(--blue-text)}
+.bg{background:var(--amber-bg);color:var(--amber-text)}
+.bd{background:var(--teal-light);color:var(--teal-dark)}
+.bcrit{background:var(--critical-bg);color:var(--critical-text)}
+.nav{height:56px;background:var(--white);border-top:.5px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;padding:0 2px}
+.nt{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:5px 7px;border-radius:12px;transition:background .15s;-webkit-tap-highlight-color:transparent;position:relative}
+.nt:hover{background:var(--gray-bg)}
+.nt svg{width:20px;height:20px;fill:none;stroke:var(--gray-hint);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .15s}
+.nt span{font-size:9px;color:var(--gray-hint);transition:color .15s}
+.nt.on svg{stroke:var(--teal)}
+.nt.on span{color:var(--teal);font-weight:500}
+.npd{position:absolute;top:4px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--red);border:1px solid var(--white)}
+#s-splash{background:var(--teal)}
+.splash-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;gap:16px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.splash-icon{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;animation:fadeUp .7s ease both}
+.splash-name{font-size:28px;font-weight:600;color:#fff;letter-spacing:-.3px;animation:fadeUp .7s ease .1s both}
+.splash-tag{font-size:12px;color:rgba(255,255,255,.75);text-align:center;line-height:1.5;max-width:210px;animation:fadeUp .7s ease .2s both}
+.splash-bar{width:120px;animation:fadeUp .7s ease .3s both}
+.strack{height:3px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden}
+.sfill{height:100%;background:#fff;border-radius:3px;width:0;animation:sfill 2.4s ease forwards;animation-delay:.5s}
+@keyframes sfill{0%{width:0}60%{width:72%}85%{width:90%}100%{width:100%}}
+.sver{margin-top:8px;font-size:10px;color:rgba(255,255,255,.45);text-align:center}
+.splash-btns{padding:0 24px 32px;display:flex;flex-direction:column;gap:9px;animation:fadeUp .7s ease 2s both}
+.auth-body{flex:1;overflow-y:auto;padding:20px 22px 16px;display:flex;flex-direction:column;scrollbar-width:none}
+.auth-body::-webkit-scrollbar{display:none}
+.auth-logo{width:60px;height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.auth-h{font-size:21px;font-weight:500;color:var(--text-primary);text-align:center}
+.auth-s{font-size:12px;color:var(--text-muted);text-align:center;margin-top:4px;margin-bottom:18px}
+.role-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-bottom:18px}
+.rp-card{border-radius:12px;border:.5px solid var(--border-mid);padding:11px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .15s;background:var(--white)}
+.rp-card.sel{border-color:var(--teal);background:var(--teal-light);border-width:1.5px}
+.rp-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.rp-icon svg{width:18px;height:18px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rp-name{font-size:10px;font-weight:500;text-align:center;line-height:1.3}
+.afield{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.albl{font-size:11px;font-weight:500;color:var(--text-secondary)}
+.ainp{width:100%;background:var(--white);border:.5px solid var(--border-mid);border-radius:10px;padding:10px 13px;font-size:13px;color:var(--text-primary);font-family:inherit;outline:none;transition:border-color .2s}
+.ainp:focus{border-color:var(--teal)}
+.ainp::placeholder{color:var(--text-hint)}
+.iico{position:relative}
+.iico .ainp{padding-left:36px}
+.iico .fic{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;fill:none;stroke:var(--gray-hint);stroke-width:1.8;stroke-linecap:round}
+.abtn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:12px;font-size:13px;font-weight:500;cursor:pointer;width:100%;transition:background .15s;font-family:inherit;margin-top:4px}
+.abtn:hover{background:var(--teal-dark)}
+.asec{background:var(--white);color:var(--text-primary);border:.5px solid var(--border-mid);border-radius:12px;padding:10px;font-size:12px;cursor:pointer;width:100%;transition:background .15s;font-family:inherit}
+.aswitch{text-align:center;font-size:11px;color:var(--text-muted);margin-top:12px}
+.aswitch a{color:var(--teal);cursor:pointer;font-weight:500}
+.adiv{display:flex;align-items:center;gap:8px;margin:12px 0 6px}
+.adiv::before,.adiv::after{content:'';flex:1;height:.5px;background:var(--border-mid)}
+.adiv span{font-size:10px;color:var(--text-hint)}
+.role-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px}
+.role-pill svg{width:11px;height:11px;fill:none;stroke-width:2;stroke-linecap:round}
+.bg-brgy{background:var(--brgy-bg)!important}
+.nav-brgy .nt.on svg{stroke:var(--brgy)}
+.nav-brgy .nt.on span{color:var(--brgy);font-weight:500}
+.brgy-pill{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px;background:var(--brgy-light);color:var(--brgy-dark)}
+.brgy-pill svg{width:11px;height:11px;fill:none;stroke:var(--brgy-dark);stroke-width:2;stroke-linecap:round}
+.mapa{border-radius:14px;background:#D4EFE4;height:130px;position:relative;overflow:hidden;flex-shrink:0}
+.mgrid{position:absolute;inset:0;opacity:.18}
+.pin{position:absolute;width:13px;height:13px;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%)}
+.pg{background:var(--teal)}.py{background:var(--amber)}.pr{background:var(--red)}.prc{background:var(--critical)}
+.mtag{position:absolute;bottom:8px;left:10px;font-size:10px;font-weight:500;color:var(--teal-dark);background:rgba(255,255,255,.88);padding:3px 8px;border-radius:8px}
+.mleg{display:flex;gap:11px;flex-shrink:0}
+.ml{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted)}
+.mld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.sgrid{display:grid;gap:7px;flex-shrink:0}
+.sc3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sc2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.sc4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.scard{background:var(--white);border-radius:12px;padding:11px 8px;text-align:center;border:.5px solid var(--border)}
+.sv{font-size:21px;font-weight:500;color:var(--text-primary)}
+.sl{font-size:10px;color:var(--text-muted);margin-top:2px;line-height:1.3}
+.rc{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:background .15s}
+.rc:hover{background:#f9f9f7}
+.rcrow{display:flex;align-items:center;justify-content:space-between}
+.rloc{font-size:13px;font-weight:500;color:var(--text-primary)}
+.rmeta{font-size:11px;color:var(--text-hint)}
+.fld{display:flex;flex-direction:column;gap:4px}
+.flbl{font-size:11px;color:var(--text-muted)}
+.fbox{background:var(--white);border:.5px solid var(--border-mid);border-radius:10px;padding:9px 12px;font-size:12px;color:var(--text-primary);display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .15s}
+.fbox.ph{color:var(--text-hint)}
+.fbox svg{width:14px;height:14px;fill:none;stroke:var(--gray-hint);stroke-width:1.8;stroke-linecap:round}
+.sbtn{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:11px;font-size:12px;font-weight:500;cursor:pointer;width:100%;transition:background .15s;font-family:inherit}
+.sbtn:hover{background:var(--teal-dark)}
+.sbtn-brgy{background:var(--brgy);color:#fff;border:none;border-radius:12px;padding:11px;font-size:12px;font-weight:500;cursor:pointer;width:100%;transition:background .15s;font-family:inherit}
+.cta{background:var(--teal);color:#fff;border:none;border-radius:14px;padding:12px 16px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;width:100%;flex-shrink:0;transition:background .15s}
+.cta svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+.brgy-btn-p{background:var(--brgy);color:#fff;border:none;border-radius:10px;padding:9px 12px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s}
+.brgy-btn-s{background:var(--brgy-light);color:var(--brgy-dark);border:.5px solid var(--brgy-mid);border-radius:10px;padding:9px 12px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .15s}
+.frow{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap}
+.chip{font-size:11px;padding:5px 10px;border-radius:20px;border:.5px solid var(--border-mid);color:var(--text-muted);white-space:nowrap;cursor:pointer;background:var(--white);transition:all .15s}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.slbl{font-size:13px;font-weight:500;color:var(--text-primary)}
+.ni{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;gap:10px;align-items:flex-start;cursor:pointer;transition:background .15s}
+.ni.urg{background:var(--red-bg);border-color:rgba(226,75,74,.22)}
+.nd{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.nt2{font-size:12px;font-weight:500;color:var(--text-primary)}
+.ns{font-size:11px;color:var(--text-muted);margin-top:2px}
+.str-row{display:flex;align-items:center;flex-shrink:0}
+.str-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.str-dot{width:12px;height:12px;border-radius:50%;background:var(--gray-bg);border:1px solid var(--border-mid)}
+.str-dot.dn{background:var(--teal);border-color:var(--teal)}
+.str-dot.ac{background:var(--blue);border-color:var(--blue)}
+.str-line{flex:1;height:2px;margin-bottom:16px}
+.str-line.dn{background:var(--teal)}
+.str-line.em{background:var(--gray-mid)}
+.str-lbl{font-size:9px;color:var(--text-hint);text-align:center}
+.str-lbl.dn{color:var(--teal-dark)}.str-lbl.ac{color:var(--blue-text)}
+.chat-hdr{background:var(--white);padding:10px 14px;border-bottom:.5px solid var(--border);display:flex;align-items:center;gap:11px;flex-shrink:0}
+.chat-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;background:var(--teal-light);color:var(--teal-dark)}
+.odot{width:7px;height:7px;border-radius:50%;background:var(--teal);display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.chat-bd{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--gray-bg);scrollbar-width:none}
+.chat-bd::-webkit-scrollbar{display:none}
+.bub{max-width:80%;padding:9px 12px;border-radius:16px;font-size:12px;line-height:1.5}
+.bin{align-self:flex-start;background:var(--white);color:var(--text-primary);border-bottom-left-radius:3px;border:.5px solid var(--border)}
+.bout{align-self:flex-end;background:var(--teal);color:#fff;border-bottom-right-radius:3px}
+.btm{font-size:10px;color:var(--text-hint);margin-top:1px;margin-bottom:6px}
+.btm.r{text-align:right}.btm.l{text-align:left}
+.qrs{display:flex;gap:6px;flex-shrink:0;overflow-x:auto;padding:7px 14px;scrollbar-width:none;background:var(--white);border-top:.5px solid var(--border)}
+.qrc{font-size:11px;padding:5px 11px;border-radius:20px;border:.5px solid var(--teal-mid);color:var(--teal-dark);background:var(--teal-light);white-space:nowrap;cursor:pointer;flex-shrink:0}
+.chat-in-bar{background:var(--white);border-top:.5px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.chat-f{flex:1;background:var(--gray-bg);border:none;border-radius:22px;padding:8px 13px;font-size:12px;color:var(--text-primary);font-family:inherit;outline:none}
+.chat-f::placeholder{color:var(--text-hint)}
+.sndbtn{width:34px;height:34px;border-radius:50%;background:var(--teal);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sndbtn svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.typind{align-self:flex-start;display:flex;gap:4px;align-items:center;padding:8px 12px;background:var(--white);border-radius:16px;border:.5px solid var(--border);opacity:0;transition:opacity .2s}
+.typind.on{opacity:1}
+.tyd{width:6px;height:6px;border-radius:50%;background:var(--gray-muted);animation:tb 1.2s infinite}
+.tyd:nth-child(2){animation-delay:.2s}.tyd:nth-child(3){animation-delay:.4s}
+@keyframes tb{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.cvi{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;align-items:center;gap:11px;cursor:pointer;transition:background .15s;position:relative}
+.cvi.unr{border-left:3px solid var(--teal);border-top-left-radius:0;border-bottom-left-radius:0}
+.cav{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+.cat{background:var(--teal-light);color:var(--teal-dark)}
+.cab{background:var(--blue-bg);color:var(--blue-text)}
+.caa{background:var(--amber-bg);color:var(--amber-text)}
+.cvb{flex:1;min-width:0}
+.cvn{font-size:13px;font-weight:500;color:var(--text-primary)}
+.cvp{font-size:11px;color:var(--text-muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cvi.unr .cvp{color:var(--text-primary);font-weight:500}
+.cvm{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.cvt{font-size:10px;color:var(--text-hint)}
+.cvp2{width:9px;height:9px;border-radius:50%;background:var(--teal)}
+.cvtag{font-size:9px;padding:2px 6px;border-radius:8px;background:var(--gray-bg);color:var(--text-muted);margin-top:3px}
+.det-img{border-radius:14px;background:#C0DD97;height:90px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+.det-tbl{display:flex;flex-direction:column;flex-shrink:0}
+.dt-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:.5px solid var(--border)}
+.dt-row:last-child{border-bottom:none}
+.dtk{font-size:11px;color:var(--text-muted)}.dtv{font-size:11px;font-weight:500;color:var(--text-primary);text-align:right}
+.two-btn{display:flex;gap:8px;flex-shrink:0}
+.btn-out{flex:1;background:var(--white);border:.5px solid var(--border-mid);border-radius:11px;padding:9px;font-size:11px;font-weight:500;color:var(--text-primary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s}
+.btn-tl{flex:1;background:var(--teal);border:none;border-radius:11px;padding:9px;font-size:11px;font-weight:500;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:background .15s}
+.btn-out svg,.btn-tl svg{width:13px;height:13px;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-out svg{stroke:var(--text-muted)}.btn-tl svg{stroke:#fff}
+.sev-ban{border-radius:12px;padding:11px 14px;background:var(--white);border:.5px solid var(--border);border-left:3px solid var(--red);border-top-left-radius:0;border-bottom-left-radius:0;flex-shrink:0}
+.sc-card{background:var(--white);border-radius:14px;border:.5px solid var(--border);padding:12px 14px;flex-shrink:0}
+.sc-t{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:9px}
+.sc-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:.5px solid var(--border)}
+.sc-row:last-child{border-bottom:none;padding-bottom:0}
+.sk{font-size:11px;color:var(--text-muted)}.sv2{font-size:11px;font-weight:500;color:var(--text-primary)}
+.arow{display:flex;gap:8px;flex-shrink:0}
+.aapp{flex:1;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:11px;font-size:12px;font-weight:500;cursor:pointer;transition:background .15s;font-family:inherit}
+.amod{flex:1;background:var(--white);color:var(--text-primary);border:.5px solid var(--border-mid);border-radius:12px;padding:11px;font-size:12px;cursor:pointer;transition:background .15s;font-family:inherit}
+.sovl{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.sovl.on{opacity:1;pointer-events:all}
+.s-circ{width:56px;height:56px;border-radius:50%;background:var(--teal-light);display:flex;align-items:center;justify-content:center}
+.s-circ svg{width:28px;height:28px;fill:none;stroke:var(--teal);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.s-t{font-size:15px;font-weight:500;color:var(--text-primary)}
+.s-s{font-size:12px;color:var(--text-muted);text-align:center;max-width:200px;line-height:1.5}
+.s-b{margin-top:6px;background:var(--teal);color:#fff;border:none;border-radius:12px;padding:10px 28px;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit}
+.proc{position:absolute;inset:0;background:rgba(255,255,255,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+.proc.on{opacity:1;pointer-events:all}
+.spinner{width:48px;height:48px;border-radius:50%;border:3px solid var(--teal-light);border-top-color:var(--teal);animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.movo{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.movo.on{opacity:1;pointer-events:all}
+.movoh{background:var(--white);padding:12px 16px;display:flex;align-items:center;gap:12px;border-bottom:.5px solid var(--border);flex-shrink:0}
+.movob{flex:1;position:relative;overflow:hidden}
+.mogtag{position:absolute;bottom:14px;right:14px;font-size:10px;font-weight:500;color:var(--teal-dark);background:rgba(255,255,255,.9);padding:4px 10px;border-radius:8px}
+.pinlbl{position:absolute;font-size:9px;font-weight:500;color:var(--teal-dark);background:rgba(255,255,255,.88);padding:1px 5px;border-radius:5px;transform:translate(-50%,9px);white-space:nowrap}
+/* Profile */
+.prof-av{width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:500;flex-shrink:0;margin:0 auto}
+.prof-name{font-size:18px;font-weight:500;color:var(--text-primary);text-align:center;margin-top:10px}
+.prof-role-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:500;margin:4px auto 0;width:fit-content}
+.prof-section{font-size:11px;font-weight:500;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:6px;margin-top:2px}
+.prof-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid var(--border)}
+.prof-row:last-child{border-bottom:none}
+.prof-row-ico{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.prof-row-ico svg{width:14px;height:14px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.prof-row-lbl{font-size:11px;color:var(--text-muted);margin-bottom:1px}
+.prof-row-val{font-size:13px;color:var(--text-primary)}
+.prof-card{background:var(--white);border-radius:14px;padding:12px 14px;border:.5px solid var(--border)}
+.prof-stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:2px}
+.prof-stat{background:var(--gray-bg);border-radius:10px;padding:8px;text-align:center}
+.prof-stat-v{font-size:18px;font-weight:500}
+.prof-stat-l{font-size:9px;color:var(--text-muted);margin-top:2px}
+.prof-edit-btn{width:100%;border:none;border-radius:10px;padding:11px;font-size:13px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.prof-edit-btn svg{width:14px;height:14px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prof-logout{width:100%;border:.5px solid var(--border-mid);background:transparent;border-radius:10px;padding:11px;font-size:13px;font-weight:500;color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.prof-logout svg{width:14px;height:14px;fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.prof-badge-row{display:flex;flex-wrap:wrap;gap:5px}
+.prof-achievement{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:20px;font-size:10px;font-weight:500;border:.5px solid}
+/* AI Result */
+.ai-header{border-radius:14px;padding:14px;background:linear-gradient(135deg,var(--teal-deep),var(--teal));display:flex;align-items:center;gap:12px;flex-shrink:0}
+.ai-icon{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ai-icon svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
+.ai-title{font-size:15px;font-weight:500;color:#fff}
+.ai-sub{font-size:11px;color:rgba(255,255,255,.72);margin-top:2px}
+.ai-conf{display:inline-block;background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;margin-top:4px}
+.waste-type-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex-shrink:0}
+.wt-card{background:var(--white);border-radius:12px;padding:10px 11px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:4px}
+.wt-name{font-size:11px;font-weight:500;color:var(--text-primary)}
+.wt-bar-wrap{height:5px;background:var(--gray-bg);border-radius:3px;overflow:hidden}
+.wt-bar{height:100%;border-radius:3px}
+.wt-pct{font-size:10px;color:var(--text-muted)}
+.sev-ring{width:96px;height:96px;position:relative;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sev-ring svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.sev-inner{text-align:center;z-index:1}
+.sev-val{font-size:20px;font-weight:600}
+.sev-lbl{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em}
+.priority-card{border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;flex-shrink:0;border:.5px solid}
+.pc-high{background:var(--red-bg);border-color:rgba(226,75,74,.25)}
+.pc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pc-icon svg{width:18px;height:18px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vol-card{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);flex-shrink:0}
+.vol-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:.5px solid var(--border)}
+.vol-row:last-child{border-bottom:none}
+.vk{font-size:11px;color:var(--text-muted)}.vv{font-size:11px;font-weight:500;color:var(--text-primary)}
+/* Camera */
+.cam-live{border-radius:16px;background:#1A1A18;height:130px;position:relative;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid var(--teal)}
+.cam-live-badge{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-size:9px;font-weight:600;padding:3px 10px;border-radius:20px;letter-spacing:.04em;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.cam-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.cam-live svg{width:36px;height:36px;fill:none;stroke:rgba(255,255,255,.5);stroke-width:1.5;stroke-linecap:round}
+.cam-live span{font-size:11px;color:rgba(255,255,255,.5);margin-top:6px;display:block;text-align:center}
+.cam-live-inner{display:flex;flex-direction:column;align-items:center;gap:4px}
+.anti-fake{background:var(--green-bg);border-radius:10px;padding:8px 11px;display:flex;gap:8px;align-items:flex-start;border:.5px solid rgba(99,153,34,.25);flex-shrink:0}
+.anti-fake svg{width:13px;height:13px;fill:none;stroke:var(--green-text);stroke-width:2;stroke-linecap:round;flex-shrink:0;margin-top:1px}
+.anti-fake div{font-size:10px;color:var(--green-text);line-height:1.5}
+/* Geo card */
+.geo-card{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);flex-shrink:0;display:flex;flex-direction:column;gap:6px}
+.geo-row{display:flex;align-items:center;gap:8px}
+.geo-ico{width:24px;height:24px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.geo-ico svg{width:12px;height:12px;fill:none;stroke:var(--teal-dark);stroke-width:2;stroke-linecap:round}
+.geo-lbl{font-size:10px;color:var(--text-muted)}
+.geo-val{font-size:12px;font-weight:500;color:var(--text-primary)}
+.geo-verified{display:inline-flex;align-items:center;gap:4px;background:var(--teal-light);color:var(--teal-dark);font-size:9px;font-weight:600;padding:2px 7px;border-radius:20px}
+.geo-verified svg{width:10px;height:10px;fill:none;stroke:var(--teal-dark);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.acc-bar{height:4px;background:var(--gray-bg);border-radius:2px;overflow:hidden}
+.acc-fill{height:100%;background:var(--teal);border-radius:2px;width:0%;transition:width 1s ease}
+/* Geo mini map */
+.geo-mini-map{border-radius:10px;overflow:hidden;height:80px;background:#E8F5EE;position:relative;flex-shrink:0}
+.geo-mini-map iframe{width:100%;height:100%;border:none;pointer-events:none;border-radius:10px}
+.geo-mini-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-direction:column;background:linear-gradient(135deg,#D4EFE4,#B8E8D2)}
+/* Calendar */
+.cal-header{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;flex-shrink:0}
+.cal-day-hdr{font-size:9px;color:var(--text-hint);text-align:center;font-weight:500;padding:3px 0}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;flex-shrink:0}
+.cal-d{height:30px;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;color:var(--text-muted);cursor:pointer;position:relative;transition:background .15s}
+.cal-d.has-ev::after{content:'';position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%;background:var(--brgy)}
+.cal-d.today{background:var(--teal);color:#fff;font-weight:500}
+.cal-d.today::after{background:#fff}
+.cal-d.sel{background:var(--brgy-light);color:var(--brgy-dark);font-weight:500}
+.cal-d.other{opacity:.35}
+/* Schedule cards */
+.sched-card{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:7px}
+.sched-top{display:flex;align-items:center;justify-content:space-between}
+.sched-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.sched-time{font-size:11px;color:var(--text-muted)}
+.sched-status{display:flex;align-items:center;gap:7px;margin-top:2px}
+.checkin-btn{background:var(--teal-light);color:var(--teal-dark);border:.5px solid var(--teal-mid);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:500;cursor:pointer;font-family:inherit;transition:all .15s}
+.checkin-btn.done{background:var(--teal);color:#fff;border-color:var(--teal)}
+/* Patrol cards */
+.ptl-card{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.ptl-hd{display:flex;align-items:center;justify-content:space-between}
+.ptl-name{font-size:13px;font-weight:500;color:var(--text-primary)}
+.ptl-meta{font-size:11px;color:var(--text-muted)}
+.ptl-bar-wrap{height:6px;background:var(--gray-bg);border-radius:3px;overflow:hidden}
+.ptl-bar{height:100%;border-radius:3px;transition:width .6s}
+.ptl-foot{display:flex;justify-content:space-between;align-items:center}
+/* Analytics */
+.chart-card{background:var(--white);border-radius:14px;padding:12px 14px;border:.5px solid var(--border);flex-shrink:0}
+.chart-title{font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:10px}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:70px}
+.bar-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1}
+.bar-rect{border-radius:4px 4px 0 0;width:100%;min-height:3px}
+.bar-lbl{font-size:8px;color:var(--text-hint)}
+.donut-wrap{display:flex;align-items:center;gap:14px}
+.donut-svg{width:80px;height:80px;flex-shrink:0}
+.donut-legend{display:flex;flex-direction:column;gap:5px}
+.dl-row{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--text-secondary)}
+.dl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.kpi-card{background:var(--white);border-radius:12px;padding:10px 12px;border:.5px solid var(--border)}
+.kpi-val{font-size:18px;font-weight:500}
+.kpi-lbl{font-size:10px;color:var(--text-muted);margin-top:2px}
+.kpi-trend{font-size:10px;font-weight:500;margin-top:4px}
+.trend-up{color:var(--teal)}.trend-dn{color:var(--red)}
+.timeline-item{display:flex;gap:10px;align-items:flex-start}
+.tl-dot-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tl-line{width:1.5px;flex:1;background:var(--border)}
+.tl-body{flex:1;padding-bottom:12px}
+.tl-title{font-size:12px;font-weight:500;color:var(--text-primary)}
+.tl-sub{font-size:10px;color:var(--text-muted);margin-top:2px}
+.notif-section-hdr{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.04em;text-transform:uppercase;margin-top:4px}
+.toast{position:absolute;bottom:68px;left:50%;transform:translateX(-50%) translateY(8px);background:#1A1A18;color:#fff;font-size:11px;padding:8px 14px;border-radius:20px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@keyframes alarmPulse{0%,100%{box-shadow:0 0 0 0 rgba(224,75,74,0.55)}50%{box-shadow:0 0 0 12px rgba(224,75,74,0)}}
+@keyframes alarmRing{0%,100%{transform:rotate(0deg)}15%{transform:rotate(-18deg)}30%{transform:rotate(18deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}90%{transform:rotate(6deg)}}
+@keyframes alarmFadeIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.alarm-overlay{position:absolute;inset:0;background:rgba(26,26,24,0.72);z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s}
+.alarm-overlay.on{opacity:1;pointer-events:all}
+.alarm-box{background:var(--white);border-radius:20px;padding:22px 18px 18px;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;animation:alarmFadeIn .3s ease both}
+.alarm-bell{width:54px;height:54px;border-radius:50%;background:var(--red-bg);display:flex;align-items:center;justify-content:center;animation:alarmPulse 1.2s infinite,alarmRing 1.5s infinite}
+.alarm-title{font-size:15px;font-weight:700;color:var(--text-primary);text-align:center}
+.alarm-sub{font-size:11px;color:var(--text-muted);text-align:center;line-height:1.5}
+.alarm-card{background:var(--brgy-bg);border-radius:12px;padding:10px 14px;width:100%;border:.5px solid var(--brgy-border)}
+.alarm-card-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.alarm-card-row:last-child{margin-bottom:0}
+.alarm-card-label{font-size:10px;color:var(--text-muted);min-width:62px}
+.alarm-card-val{font-size:11px;font-weight:600;color:var(--text-primary)}
+.alarm-actions{display:flex;flex-direction:column;gap:7px;width:100%}
+.alarm-btn-checkin{background:var(--teal);color:#fff;border:none;border-radius:12px;padding:11px;font-size:13px;font-weight:600;cursor:pointer;width:100%;transition:background .15s}
+.alarm-btn-checkin:hover{background:var(--teal-dark)}
+.alarm-btn-dismiss{background:var(--gray-bg);color:var(--text-muted);border:.5px solid var(--border-mid);border-radius:12px;padding:9px;font-size:12px;font-weight:500;cursor:pointer;width:100%;transition:background .15s}
+.alarm-btn-dismiss:hover{background:var(--gray-mid)}
+/* History screens */
+.hist-item{background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.hist-item.pending-verify{border-left:3px solid var(--amber);border-top-left-radius:0;border-bottom-left-radius:0}
+.hist-item.verified{border-left:3px solid var(--teal);border-top-left-radius:0;border-bottom-left-radius:0}
+.hist-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hist-type{font-size:12px;font-weight:500;color:var(--text-primary)}
+.hist-meta{font-size:10px;color:var(--text-hint);margin-top:1px}
+.hist-verify-btn{background:var(--amber-bg);color:var(--amber-text);border:.5px solid #FAC775;border-radius:8px;padding:5px 12px;font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;flex-shrink:0}
+.hist-verified-badge{background:var(--teal-light);color:var(--teal-dark);font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.hist-empty{text-align:center;color:var(--text-hint);font-size:12px;padding:32px 0;flex-shrink:0}
+</style>
+</head>
+<body>
+<h1 class="app-title">CleanStream Enhanced</h1>
+<p class="app-sub" id="sub-label">AI-powered waterway waste monitoring · Cebu City v3.0</p>
+<div class="phone">
+  <div class="topbar"><div class="notch"></div></div>
+  <div class="sc" id="sc">
+
+    <!-- SPLASH -->
+    <div class="s on" id="s-splash" style="background:var(--teal)">
+      <div class="splash-body">
+        <div class="splash-icon">
+          <svg viewBox="0 0 52 52" fill="none" width="52" height="52">
+            <path d="M6 34 Q13 26 20 30 Q27 34 34 26 Q41 18 46 22" stroke="white" stroke-width="3" stroke-linecap="round"/>
+            <path d="M6 42 Q13 34 20 38 Q27 42 34 34 Q41 26 46 30" stroke="rgba(255,255,255,0.5)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M18 10 L26 6 L34 10 L34 22 Q26 28 18 22 Z" stroke="white" stroke-width="2" stroke-linejoin="round" fill="rgba(255,255,255,0.12)"/>
+            <circle cx="26" cy="15" r="3" fill="white"/>
+          </svg>
+        </div>
+        <div class="splash-name">CleanStream</div>
+        <div class="splash-tag">AI-powered waste classification &amp; cleanup coordination · Cebu City</div>
+        <div class="splash-bar"><div class="strack"><div class="sfill"></div></div><div class="sver">v3.0 · Enhanced AI · Multi-role</div></div>
+      </div>
+      <div class="splash-btns">
+        <button class="abtn" onclick="go('s-login')">Sign in</button>
+        <button class="asec" onclick="go('s-signup')">Create account</button>
+      </div>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="s" id="s-login" style="background:var(--white)">
+      <div class="auth-body">
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:20px">
+          <div class="auth-logo" style="background:var(--teal-light)">
+            <svg viewBox="0 0 36 36" fill="none" width="36" height="36"><path d="M4 24 Q9 18 14 21 Q19 24 24 18 Q29 12 32 15" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round"/><path d="M13 8 L18 5 L23 8 L23 17 Q18 21 13 17 Z" stroke="var(--teal)" stroke-width="1.8" stroke-linejoin="round" fill="var(--teal-light)"/><circle cx="18" cy="12" r="2.5" fill="var(--teal)"/></svg>
+          </div>
+          <div class="auth-h">Welcome back</div>
+          <div class="auth-s">Sign in to CleanStream</div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:7px">Select your role</div>
+        <div class="role-pick" id="role-pick-login">
+          <div class="rp-card sel" data-role="citizen" onclick="pickRole('login','citizen')"><div class="rp-icon" style="background:var(--teal-light)"><svg viewBox="0 0 16 16" style="stroke:var(--teal)"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-4 12-4 12 0"/></svg></div><div class="rp-name" style="color:var(--teal-dark)">Citizen</div></div>
+          <div class="rp-card" data-role="admin" onclick="pickRole('login','admin')"><div class="rp-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><rect x="2" y="8" width="12" height="7" rx="1"/><path d="M5 8V6a3 3 0 0 1 6 0v2"/></svg></div><div class="rp-name" style="color:var(--blue-text)">Admin</div></div>
+          <div class="rp-card" data-role="barangay" onclick="pickRole('login','barangay')"><div class="rp-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--purple-text)"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg></div><div class="rp-name" style="color:var(--purple-text)">Barangay</div></div>
+        </div>
+        <div class="afield"><div class="albl">Email</div><div class="iico"><svg class="fic" viewBox="0 0 16 16"><path d="M2 4h12v9H2z"/><path d="M2 4l6 5 6-5"/></svg><input class="ainp" type="email" placeholder="you@example.com"/></div></div>
+        <div class="afield"><div class="albl">Password</div><div class="iico"><svg class="fic" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><input class="ainp" type="password" placeholder="Enter password"/></div></div>
+        <div style="text-align:right;margin-bottom:8px"><a style="font-size:11px;color:var(--teal);cursor:pointer" onclick="toast('Reset email sent')">Forgot password?</a></div>
+        <button class="abtn" onclick="doLogin()">Sign in</button>
+        <div class="aswitch" style="margin-top:14px">No account? <a onclick="go('s-signup')">Sign up</a></div>
+      </div>
+    </div>
+
+    <!-- SIGN UP -->
+    <div class="s" id="s-signup" style="background:var(--white)">
+      <div class="auth-body">
+        <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:16px">
+          <div class="auth-logo" style="background:var(--teal-light)"><svg viewBox="0 0 36 36" fill="none" width="36" height="36"><path d="M4 24 Q9 18 14 21 Q19 24 24 18 Q29 12 32 15" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round"/><path d="M13 8 L18 5 L23 8 L23 17 Q18 21 13 17 Z" stroke="var(--teal)" stroke-width="1.8" stroke-linejoin="round" fill="var(--teal-light)"/><circle cx="18" cy="12" r="2.5" fill="var(--teal)"/></svg></div>
+          <div class="auth-h">Create account</div><div class="auth-s">Join CleanStream</div>
+        </div>
+        <div style="font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:7px">I am a...</div>
+        <div class="role-pick" id="role-pick-signup">
+          <div class="rp-card sel" data-role="citizen" onclick="pickRole('signup','citizen')"><div class="rp-icon" style="background:var(--teal-light)"><svg viewBox="0 0 16 16" style="stroke:var(--teal)"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-4 12-4 12 0"/></svg></div><div class="rp-name" style="color:var(--teal-dark)">Citizen</div></div>
+          <div class="rp-card" data-role="admin" onclick="pickRole('signup','admin')"><div class="rp-icon" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><rect x="2" y="8" width="12" height="7" rx="1"/><path d="M5 8V6a3 3 0 0 1 6 0v2"/></svg></div><div class="rp-name" style="color:var(--blue-text)">Admin</div></div>
+          <div class="rp-card" data-role="barangay" onclick="pickRole('signup','barangay')"><div class="rp-icon" style="background:var(--purple-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--purple-text)"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg></div><div class="rp-name" style="color:var(--purple-text)">Barangay</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px">
+          <div class="afield" style="margin-bottom:0"><div class="albl">First name</div><input class="ainp" type="text" placeholder="Juan"/></div>
+          <div class="afield" style="margin-bottom:0"><div class="albl">Last name</div><input class="ainp" type="text" placeholder="Dela Cruz"/></div>
+        </div>
+        <div class="afield"><div class="albl">Email</div><div class="iico"><svg class="fic" viewBox="0 0 16 16"><path d="M2 4h12v9H2z"/><path d="M2 4l6 5 6-5"/></svg><input class="ainp" type="email" placeholder="you@example.com"/></div></div>
+        <div id="signup-extra"><div class="afield"><div class="albl">Barangay</div><input class="ainp" type="text" placeholder="e.g. Punta Princesa"/></div></div>
+        <div class="afield"><div class="albl">Password</div><div class="iico"><svg class="fic" viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg><input class="ainp" type="password" placeholder="Create password"/></div></div>
+        <div id="signup-notice"></div>
+        <button class="abtn" onclick="doSignup()">Create account</button>
+        <div class="aswitch">Have account? <a onclick="go('s-login')">Sign in</a></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN HOME -->
+    <div class="s" id="s-c-home">
+      <div class="sh">
+        <div><div class="st">CleanStream</div><div class="ss" id="c-greet">Good morning, Juan</div></div>
+        <div style="display:flex;gap:7px">
+          <div class="ibt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10.5 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg></div>
+          <div class="ibt" onclick="go('s-c-notifs')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><div class="npip"></div></div>
+        </div>
+      </div>
+      <div class="sb">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <span class="role-pill" style="background:var(--teal-light);color:var(--teal-dark)"><svg viewBox="0 0 16 16" style="stroke:var(--teal-dark)"><circle cx="8" cy="5" r="3"/><path d="M2 14c0-4 12-4 12 0"/></svg>Citizen</span>
+          <span style="font-size:10px;color:var(--text-muted);cursor:pointer" onclick="doLogout()">Sign out</span>
+        </div>
+        <div onclick="go('s-c-report')" style="background:var(--teal);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;width:100%;flex-shrink:0;transition:background .15s">
+          <div style="display:flex;align-items:center;gap:8px"><svg viewBox="0 0 16 16" style="width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;flex-shrink:0"><path d="M8 3v10M3 8h10"/></svg><span style="font-size:13px;font-weight:500">Report waterway waste</span><span style="margin-left:auto;background:rgba(255,255,255,.25);font-size:9px;font-weight:600;padding:2px 7px;border-radius:10px;letter-spacing:.04em">24/7</span></div>
+          <div style="font-size:10px;color:rgba(255,255,255,.78);padding-left:24px">📸 Live camera · 📍 GPS auto-tag · 🕐 Timestamp — Anytime</div>
+        </div>
+        <div class="mapa" onclick="showMap()" style="cursor:pointer">
+          <svg class="mgrid" width="100%" height="100%"><defs><pattern id="gm" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0L0 0 0 22" fill="none" stroke="#1D9E75" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#gm)"/></svg>
+          <div class="pin pr" style="top:30%;left:25%"></div><div class="pin py" style="top:55%;left:60%"></div>
+          <div class="pin prc" style="top:40%;left:76%"></div><div class="pin pg" style="top:22%;left:54%"></div>
+          <div class="mtag">Live hotspot map · Tap to expand</div>
+          <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:500;background:rgba(255,255,255,.9);color:var(--teal-dark);padding:2px 8px;border-radius:8px;display:flex;align-items:center;gap:4px"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="var(--teal-dark)" stroke-width="2.2" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>Captured via mobile GPS</div>
+        </div>
+        <div class="mleg"><div class="ml"><div class="mld" style="background:var(--critical)"></div>Critical</div><div class="ml"><div class="mld" style="background:var(--red)"></div>High</div><div class="ml"><div class="mld" style="background:var(--amber)"></div>Moderate</div><div class="ml"><div class="mld" style="background:var(--teal)"></div>Low</div></div>
+        <div class="sgrid sc3">
+          <div class="scard"><div class="sv" style="color:var(--teal)">12</div><div class="sl">My reports</div></div>
+          <div class="scard"><div class="sv" style="color:var(--amber)">3</div><div class="sl">Pending</div></div>
+          <div class="scard"><div class="sv" style="color:var(--green)">8</div><div class="sl">Resolved</div></div>
+        </div>
+        <div class="slbl">Recent reports</div>
+        <div class="rc" onclick="go('s-c-detail')"><div class="rcrow"><span class="rloc">Punta Princesa Canal</span><span class="badge bh">High</span></div><div class="rmeta">📍 10.3157°N, 123.8854°E · Apr 4 · 9:12 AM</div><div class="rcrow"><span class="badge bg">In progress</span><span style="font-size:11px;color:var(--text-hint)">View →</span></div></div>
+        <div class="rc" onclick="go('s-c-detail')"><div class="rcrow"><span class="rloc">Guadalupe Waterway</span><span class="badge bcrit">Critical</span></div><div class="rmeta">📍 10.3165°N, 123.8803°E · Apr 4 · 7:30 AM</div><div class="rcrow"><span class="badge bp">Pending</span><span style="font-size:11px;color:var(--text-hint)">View →</span></div></div>
+      </div>
+      <div class="nav">
+        <div class="nt on" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Home</span></div>
+        <div class="nt" onclick="go('s-c-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/></svg><span>Map</span></div>
+        <div class="nt" onclick="go('s-c-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-c-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN REPORT — Camera-only + Google Maps Geo -->
+    <div class="s" id="s-c-report">
+      <div class="sh"><div class="bbtn" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">New report</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <!-- Camera-only live capture -->
+        <div class="cam-live" id="camz" onclick="document.getElementById('photo-input').click()">
+          <div class="cam-live-badge"><div class="cam-dot"></div>LIVE CAPTURE ONLY</div>
+          <div class="cam-live-inner" id="cam-inner">
+            <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span>Tap to open live camera</span>
+          </div>
+          <img id="cam-prev" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px" alt=""/>
+        </div>
+        <input type="file" id="photo-input" accept="image/*" capture="environment" onchange="handlePhoto(this)" style="display:none"/>
+        <div class="anti-fake">
+          <svg viewBox="0 0 16 16"><path d="M8 2l1.5 4.5L14 8l-4.5 1.5L8 14l-1.5-4.5L2 8l4.5-1.5z"/></svg>
+          <div><strong>Camera-only reporting.</strong> Gallery uploads disabled. Auto-GPS tag + timestamp watermark applied on every capture.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;flex-shrink:0">
+          <div style="background:var(--white);border-radius:10px;padding:9px 10px;border:.5px solid var(--border);display:flex;gap:7px;align-items:flex-start">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--teal)" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M2 2h12v12H2z"/><path d="M5 8l2 2 4-4"/></svg>
+            <div><div style="font-size:10px;font-weight:500;color:var(--text-primary)">Waste Classification</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px">5 types · CNN Model v2.4</div></div>
+          </div>
+          <div style="background:var(--white);border-radius:10px;padding:9px 10px;border:.5px solid var(--border);display:flex;gap:7px;align-items:flex-start">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--blue-text)" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M6 10V6M8 10V8M10 10V4"/></svg>
+            <div><div style="font-size:10px;font-weight:500;color:var(--text-primary)">Volume Estimate</div><div style="font-size:9px;color:var(--text-muted);margin-top:2px">m³ calculated from scan</div></div>
+          </div>
+        </div>
+        <!-- Google Maps Geolocation -->
+        <div class="geo-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div style="font-size:12px;font-weight:500;color:var(--text-primary)">📍 Live Google Maps location</div>
+            <div class="geo-verified" id="geo-badge"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg><span id="geo-badge-txt">Locating...</span></div>
+          </div>
+          <!-- Mini Google Maps embed -->
+          <div class="geo-mini-map" id="geo-mini-map">
+            <div class="geo-mini-fallback" id="geo-fallback">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="var(--teal-dark)" stroke-width="1.8" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>
+              <span style="font-size:10px;color:var(--teal-dark);font-weight:500" id="geo-map-lbl">Getting GPS location...</span>
+            </div>
+          </div>
+          <div class="geo-row">
+            <div class="geo-ico"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg></div>
+            <div><div class="geo-lbl">GPS coordinates</div><div class="geo-val" id="geo-coords">Detecting...</div></div>
+          </div>
+          <div class="geo-row">
+            <div class="geo-ico"><svg viewBox="0 0 16 16"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg></div>
+            <div><div class="geo-lbl">Barangay · Cebu City</div><div class="geo-val" id="geo-brgy">Detecting...</div></div>
+          </div>
+          <div class="geo-row">
+            <div class="geo-ico"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg></div>
+            <div><div class="geo-lbl">Timestamp</div><div class="geo-val" id="geo-time">Detecting...</div></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2px">
+            <div style="font-size:10px;color:var(--text-muted)">Accuracy: <span id="geo-accuracy">—</span></div>
+            <button onclick="getLocation()" style="font-size:10px;color:var(--teal);background:none;border:none;cursor:pointer;padding:2px 6px;border-radius:6px;font-family:inherit">🔄 Refresh</button>
+          </div>
+          <div class="acc-bar"><div class="acc-fill" id="acc-fill"></div></div>
+        </div>
+        <div class="fld"><div class="flbl">Notes (optional)</div><div class="fbox" style="height:52px;align-items:flex-start;color:var(--text-hint)">Describe what you observe...</div></div>
+        <button class="sbtn" onclick="submitReport()">Submit live report</button>
+      </div>
+      <div class="proc" id="proc">
+        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <div class="spinner"></div>
+          <div style="font-size:14px;font-weight:500;color:var(--text-primary)">AI Classification Running</div>
+          <div style="display:flex;flex-direction:column;gap:5px;width:190px">
+            <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--teal-dark)"><span style="width:14px;text-align:center">✓</span>Detecting waste types</div>
+            <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--teal-dark)"><span style="width:14px;text-align:center">✓</span>Estimating volume (m³)</div>
+            <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--amber-text)"><span style="width:14px;text-align:center">◌</span>Calculating severity score</div>
+            <div style="display:flex;align-items:center;gap:7px;font-size:11px;color:var(--text-hint)"><span style="width:14px;text-align:center">◌</span>Assigning cleanup priority</div>
+          </div>
+          <div style="background:var(--teal-light);border-radius:8px;padding:6px 12px;font-size:10px;color:var(--teal-dark)">CNN Model v2.4 · 94% accuracy</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITIZEN AI RESULT — 7 waste types -->
+    <div class="s" id="s-c-result">
+      <div class="sh"><div class="bbtn" onclick="go('s-c-report')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">AI Analysis</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div class="ai-header">
+          <div class="ai-icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <div><div class="ai-title">CNN Waste Classifier</div><div class="ai-sub">Model v2.4 · Real-time detection</div><div class="ai-conf">97.4% confidence</div></div>
+        </div>
+        <div style="background:var(--white);border-radius:14px;padding:12px 14px;border:.5px solid var(--border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;margin-bottom:10px">Severity Assessment</div>
+          <div style="display:flex;align-items:center">
+            <div class="sev-ring">
+              <svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="38" fill="none" stroke="var(--gray-bg)" stroke-width="9"/><circle cx="48" cy="48" r="38" fill="none" stroke="var(--red)" stroke-width="9" stroke-dasharray="179 239" stroke-dashoffset="60" stroke-linecap="round" transform="rotate(-90 48 48)"/></svg>
+              <div class="sev-inner"><div class="sev-val" style="color:var(--red)">75</div><div class="sev-lbl">/100</div></div>
+            </div>
+            <div style="flex:1;margin-left:14px">
+              <div style="font-size:14px;font-weight:500;color:var(--red)">HIGH severity</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:3px;line-height:1.4">Significant waste. Immediate cleanup dispatch recommended.</div>
+              <div style="margin-top:7px"><span class="badge bh">Cleanup needed</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;font-weight:500;color:var(--text-primary)">5-Type Waste Classification</div>
+        <div class="waste-type-grid">
+          <div class="wt-card"><div class="wt-name">🧴 Plastic</div><div class="wt-bar-wrap"><div class="wt-bar" style="width:72%;background:#378ADD"></div></div><div class="wt-pct">72%</div></div>
+          <div class="wt-card"><div class="wt-name">🌿 Organic</div><div class="wt-bar-wrap"><div class="wt-bar" style="width:13%;background:var(--green)"></div></div><div class="wt-pct">13%</div></div>
+          <div class="wt-card"><div class="wt-name">⚠️ Hazardous</div><div class="wt-bar-wrap"><div class="wt-bar" style="width:9%;background:#C0392B"></div></div><div class="wt-pct">9%</div></div>
+          <div class="wt-card"><div class="wt-name">🔩 Metal</div><div class="wt-bar-wrap"><div class="wt-bar" style="width:4%;background:var(--gray-muted)"></div></div><div class="wt-pct">4%</div></div>
+          <div class="wt-card" style="grid-column:span 2"><div class="wt-name">📱 Electronic</div><div class="wt-bar-wrap"><div class="wt-bar" style="width:2%;background:var(--orange)"></div></div><div class="wt-pct">2%</div></div>
+        </div>
+        <div class="vol-card">
+          <div style="font-size:12px;font-weight:500;margin-bottom:8px">Estimated Volume &amp; Priority</div>
+          <div class="vol-row"><span class="vk">Volume</span><span class="vv">~3.2 cubic meters</span></div>
+          <div class="vol-row"><span class="vk">Spread area</span><span class="vv">~18 m²</span></div>
+          <div class="vol-row"><span class="vk">Hazardous detected</span><span class="vv" style="color:var(--red)">Yes — Hazardous material</span></div>
+          <div class="vol-row"><span class="vk">Team needed</span><span class="vv">6–8 workers</span></div>
+        </div>
+        <div class="priority-card pc-high">
+          <div class="pc-icon" style="background:var(--red-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--red-text)"><path d="M8 2v6M8 12v1"/><circle cx="8" cy="8" r="6"/></svg></div>
+          <div><div style="font-size:12px;font-weight:500;color:var(--red-text)">High Priority Cleanup</div><div style="font-size:11px;color:var(--red-text);opacity:.8;margin-top:2px">Admin notified · Hazardous material requires immediate response</div></div>
+        </div>
+        <div style="background:var(--teal-light);border-radius:11px;padding:9px 12px;display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8l4 4 6-6" stroke="var(--teal-dark)" stroke-width="2" stroke-linecap="round"/></svg>
+          <div><div style="font-size:12px;font-weight:500;color:var(--teal-dark)">Report validated &amp; submitted</div><div style="font-size:10px;color:var(--teal-dark);opacity:.8">GPS verified · <span id="result-ts">Apr 4, 2026 9:12 AM</span> · Camera watermark applied</div></div>
+        </div>
+        <button class="sbtn" style="background:var(--white);color:var(--teal);border:1px solid var(--teal)" onclick="go('s-c-history')">View in history</button>
+      </div>
+    </div>
+
+    <!-- CITIZEN DETAIL -->
+    <div class="s" id="s-c-detail">
+      <div class="sh"><div class="bbtn" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">Report details</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div class="det-img"><svg viewBox="0 0 24 24" fill="none" stroke="#27500A" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0"><span style="font-size:14px;font-weight:500">Punta Princesa Canal</span><span class="badge bh">High</span></div>
+        <div class="det-tbl">
+          <div class="dt-row"><span class="dtk">Date &amp; time</span><span class="dtv">Apr 4, 2026 · 9:12 AM</span></div>
+          <div class="dt-row"><span class="dtk">GPS location</span><span class="dtv">10.3157°N, 123.8854°E</span></div>
+          <div class="dt-row"><span class="dtk">Barangay</span><span class="dtv">Punta Princesa</span></div>
+          <div class="dt-row"><span class="dtk">Primary waste</span><span class="dtv">Plastic (68%)</span></div>
+          <div class="dt-row"><span class="dtk">Hazardous</span><span class="dtv" style="color:var(--red)">Yes — Hazardous material</span></div>
+          <div class="dt-row"><span class="dtk">CNN confidence</span><span class="dtv">97.4%</span></div>
+          <div class="dt-row" style="border:none"><span class="dtk">Status</span><span class="badge bg">In progress</span></div>
+        </div>
+        <div class="str-row">
+          <div class="str-col"><div class="str-dot dn"></div><div class="str-lbl dn">Submitted</div></div>
+          <div class="str-line dn"></div>
+          <div class="str-col"><div class="str-dot ac"></div><div class="str-lbl ac">In progress</div></div>
+          <div class="str-line em"></div>
+          <div class="str-col"><div class="str-dot"></div><div class="str-lbl">Resolved</div></div>
+        </div>
+        <div class="two-btn">
+          <div class="btn-out" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>Map</div>
+          <div class="btn-tl" onclick="go('s-c-chat')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg>Chat admin</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CITIZEN HISTORY -->
+    <div class="s" id="s-c-history">
+      <div class="sh"><div class="st">Report history</div><div class="ibt" onclick="toast('Filter')"><svg viewBox="0 0 16 16"><path d="M2 4h12M4 8h8M6 12h4"/></svg></div></div>
+      <div class="sb">
+        <div class="sgrid sc3">
+          <div class="scard"><div class="sv" style="color:var(--teal)">12</div><div class="sl">Total</div></div>
+          <div class="scard"><div class="sv" style="color:var(--green)">8</div><div class="sl">Resolved</div></div>
+          <div class="scard"><div class="sv" style="color:var(--amber)">3</div><div class="sl">Pending</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Reports by waste type</div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar-rect" style="height:58px;background:#378ADD"></div><div class="bar-lbl">Plastic</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:28px;background:var(--green)"></div><div class="bar-lbl">Organic</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:18px;background:#C0392B"></div><div class="bar-lbl">Hazard</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:8px;background:var(--amber)"></div><div class="bar-lbl">Metal</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:6px;background:var(--gray-muted)"></div><div class="bar-lbl">Other</div></div>
+          </div>
+        </div>
+        <div class="frow"><div class="chip on" onclick="filterChip(this)">All</div><div class="chip" onclick="filterChip(this)">Pending</div><div class="chip" onclick="filterChip(this)">In progress</div><div class="chip" onclick="filterChip(this)">Resolved</div></div>
+        <div class="slbl">Timeline</div>
+        <div style="display:flex;flex-direction:column;gap:0;flex-shrink:0">
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot" style="background:var(--amber)"></div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-title">Punta Princesa Canal</div><div class="tl-sub">Apr 4 · High · Plastic 68% · <span style="color:var(--amber);font-weight:500">In progress</span></div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot" style="background:var(--critical)"></div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-title">Guadalupe Waterway</div><div class="tl-sub">Apr 4 · Critical · Hazardous · <span style="color:var(--critical);font-weight:500">Pending</span></div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot" style="background:var(--teal)"></div><div class="tl-line"></div></div><div class="tl-body"><div class="tl-title">Labangon Creek</div><div class="tl-sub">Apr 3 · Organic · <span style="color:var(--teal);font-weight:500">Resolved</span></div></div></div>
+          <div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot" style="background:var(--teal)"></div><div class="tl-line" style="background:transparent"></div></div><div class="tl-body"><div class="tl-title">Mambaling River</div><div class="tl-sub">Apr 2 · Low · Organic · <span style="color:var(--teal);font-weight:500">Resolved</span></div></div></div>
+        </div>
+        <div class="slbl">AI analysis log</div>
+        <div class="rc" onclick="go('s-c-result')"><div class="rcrow"><span style="font-size:12px;font-weight:500">CNN Report #082</span><span class="badge bh">97.4%</span></div><div class="rmeta">Apr 4 · Plastic 68% · High · Vol ~3.2m³</div></div>
+        <div class="rc" onclick="toast('AI result')"><div class="rcrow"><span style="font-size:12px;font-weight:500">CNN Report #071</span><span class="badge bcrit">99.1%</span></div><div class="rmeta">Apr 4 · Hazardous · Critical · Vol ~5.8m³</div></div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Home</span></div>
+        <div class="nt on" onclick="go('s-c-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/></svg><span>Map</span></div>
+        <div class="nt" onclick="go('s-c-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt" onclick="go('s-c-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN NOTIFICATIONS -->
+    <div class="s" id="s-c-notifs">
+      <div class="sh"><div class="st">Notifications</div><div style="font-size:12px;color:var(--teal);cursor:pointer;padding:4px 8px;border-radius:8px" onclick="markCNotifs()">Clear all</div></div>
+      <div class="sb" id="c-notifs-body">
+        <div class="notif-section-hdr">Today</div>
+        <div class="ni urg" id="cn1" onclick="go('s-c-detail')"><div class="nd" style="background:var(--critical)"></div><div style="flex:1"><div class="nt2" style="color:var(--critical-text)">Critical — Guadalupe Waterway</div><div class="ns">Hazardous waste. Avoid contact.</div><div style="margin-top:5px"><span class="badge bcrit">Stay away</span></div></div></div>
+        <div class="ni" id="cn2" onclick="go('s-c-detail')"><div class="nd" style="background:var(--teal)"></div><div style="flex:1"><div class="nt2">Cleanup complete — Labangon</div><div class="ns">Report #065 resolved. Area clean! · 2h ago</div><div style="margin-top:5px"><span class="badge bd">Resolved ✓</span></div></div></div>
+        <div class="ni" id="cn3"><div class="nd" style="background:var(--amber)"></div><div style="flex:1"><div class="nt2">Status update — Punta Princesa</div><div class="ns">Cleanup team dispatched. ETA: Apr 5, 7 AM</div></div></div>
+        <div class="notif-section-hdr" style="margin-top:4px">Yesterday</div>
+        <div class="ni" id="cn4" onclick="toast('Admin replied')"><div class="nd" style="background:var(--blue)"></div><div style="flex:1"><div class="nt2">Admin replied</div><div class="ns">Team A arrives Apr 5 at 7 AM</div></div></div>
+        <div class="ni" id="cn5"><div class="nd" style="background:var(--purple)"></div><div style="flex:1"><div class="nt2">AI analysis complete</div><div class="ns">Report #082: Plastic 72% + Hazardous 9%</div></div></div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Home</span></div>
+        <div class="nt" onclick="go('s-c-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/></svg><span>Map</span></div>
+        <div class="nt on" onclick="go('s-c-notifs')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><span>Alerts</span></div>
+        <div class="nt" onclick="go('s-c-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN MESSAGES -->
+    <div class="s" id="s-c-messages">
+      <div class="sh"><div class="st">Messages</div><div class="ibt" onclick="toast('Search')"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M11 11L14 14"/></svg></div></div>
+      <div class="sb">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0"><div class="slbl">Conversations</div><span style="font-size:11px;background:var(--red-bg);color:var(--red-text);padding:2px 8px;border-radius:20px;font-weight:500">1 unread</span></div>
+        <div class="cvi unr" onclick="go('s-c-chat')">
+          <div class="cav cat">AD</div>
+          <div class="cvb"><div class="cvn">Admin Support</div><div class="cvp">Hazmat team dispatched to your area.</div><div class="cvtag">Report #082 · Punta Princesa</div></div>
+          <div class="cvm"><div class="cvt">9:41 AM</div><div class="cvp2"></div></div>
+        </div>
+        <div class="cvi" onclick="go('s-c-chat')">
+          <div class="cav" style="background:var(--teal-light);color:var(--teal-dark)">CS</div>
+          <div class="cvb"><div class="cvn">CleanStream System</div><div class="cvp">Report #065 has been resolved. Thank you!</div><div class="cvtag">Auto notification</div></div>
+          <div class="cvm"><div class="cvt">Apr 3</div></div>
+        </div>
+        <div style="background:var(--gray-bg);border-radius:12px;padding:11px 13px;flex-shrink:0">
+          <div style="font-size:11px;font-weight:500;color:var(--text-secondary);margin-bottom:7px">Quick message to admin</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            <div class="qrc" onclick="quickCMsg(this)">When will cleanup happen?</div>
+            <div class="qrc" onclick="quickCMsg(this)">Waste is getting worse</div>
+            <div class="qrc" onclick="quickCMsg(this)">Is the area safe?</div>
+            <div class="qrc" onclick="quickCMsg(this)">Thank you!</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Home</span></div>
+        <div class="nt" onclick="go('s-c-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/></svg><span>Map</span></div>
+        <div class="nt on" onclick="go('s-c-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-c-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN CHAT -->
+    <div class="s" id="s-c-chat">
+      <div class="chat-hdr">
+        <div class="bbtn" onclick="go('s-c-messages')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div>
+        <div class="chat-av">AD</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Admin support</div><div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center"><span class="odot"></span>Online</div></div>
+      </div>
+      <div class="chat-bd" id="c-chat-bd">
+        <div class="bub bin">Hazardous waste detected in your report. Specialist team dispatched.</div><div class="btm l">Admin · 9:20 AM</div>
+        <div class="bub bout">Is it safe to be nearby?</div><div class="btm r">9:21 AM</div>
+        <div class="bub bin">Please maintain 20-meter distance until cleanup on April 5.</div><div class="btm l">Admin · 9:22 AM</div>
+      </div>
+      <div class="qrs">
+        <div class="qrc" onclick="cQR(this)">When will it be cleaned?</div>
+        <div class="qrc" onclick="cQR(this)">Is it safe nearby?</div>
+        <div class="qrc" onclick="cQR(this)">Thank you!</div>
+        <div class="qrc" onclick="cQR(this)">Waste looks worse</div>
+      </div>
+      <div class="chat-in-bar">
+        <input class="chat-f" id="c-chat-in" placeholder="Type a message..." onkeydown="if(event.key==='Enter')cSend()"/>
+        <div class="sndbtn" onclick="cSend()"><svg viewBox="0 0 16 16"><path d="M14 2L2 7l5 2 2 5 5-12z"/></svg></div>
+      </div>
+    </div>
+
+    <!-- CITIZEN PROFILE -->
+    <div class="s" id="s-c-profile">
+      <div class="sh"><div class="bbtn" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">My profile</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px">
+          <div class="prof-av" style="background:var(--teal-light);color:var(--teal-deep)">JM</div>
+          <div class="prof-name">Juan Macaraeg</div>
+          <div class="prof-role-tag" style="background:var(--teal-light);color:var(--teal-dark)"><svg viewBox="0 0 16 16" style="width:12px;height:12px;fill:none;stroke:var(--teal-dark);stroke-width:2;stroke-linecap:round"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg>Citizen</div>
+        </div>
+        <div class="prof-stat-row">
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--teal)">12</div><div class="prof-stat-l">Reports</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--green)">8</div><div class="prof-stat-l">Resolved</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--amber)">3</div><div class="prof-stat-l">Pending</div></div>
+        </div>
+        <div class="prof-section">Account info</div>
+        <div class="prof-card">
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--teal-light)"><svg viewBox="0 0 16 16" style="stroke:var(--teal-dark)"><path d="M2 4l6 5 6-5M2 4h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z"/></svg></div><div><div class="prof-row-lbl">Email</div><div class="prof-row-val">juan.macaraeg@gmail.com</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--teal-light)"><svg viewBox="0 0 16 16" style="stroke:var(--teal-dark)"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg></div><div><div class="prof-row-lbl">Barangay</div><div class="prof-row-val">Punta Princesa, Cebu City</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--teal-light)"><svg viewBox="0 0 16 16" style="stroke:var(--teal-dark)"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg></div><div><div class="prof-row-lbl">Member since</div><div class="prof-row-val">January 2026</div></div></div>
+        </div>
+        <div class="prof-section">Achievements</div>
+        <div class="prof-card">
+          <div class="prof-badge-row">
+            <div class="prof-achievement" style="background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal-mid)">🌊 First Report</div>
+            <div class="prof-achievement" style="background:var(--amber-bg);color:var(--amber-text);border-color:#FAC775">⚡ 10 Reports</div>
+            <div class="prof-achievement" style="background:var(--blue-bg);color:var(--blue-text);border-color:#85B7EB">🗺️ Map Explorer</div>
+          </div>
+        </div>
+        <div class="prof-section">Settings</div>
+        <div class="prof-card">
+          <div class="prof-row" style="cursor:pointer" onclick="toast('Notification settings')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg></div><div style="flex:1"><div class="prof-row-val">Notification preferences</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+          <div class="prof-row" style="cursor:pointer;border:none" onclick="toast('Privacy settings')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><rect x="4" y="7" width="8" height="7" rx="1"/><path d="M6 7V5a2 2 0 0 1 4 0v2"/></svg></div><div style="flex:1"><div class="prof-row-val">Privacy &amp; security</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+        </div>
+        <button class="prof-edit-btn" style="background:var(--teal-light);color:var(--teal-dark)" onclick="toast('Edit profile')"><svg viewBox="0 0 16 16" style="stroke:var(--teal-dark)"><path d="M11 2l3 3-9 9H2v-3L11 2z"/></svg>Edit profile</button>
+        <button class="prof-logout" onclick="doLogout()"><svg viewBox="0 0 16 16"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l4-4-4-4M14 7H6"/></svg>Sign out</button>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-c-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Home</span></div>
+        <div class="nt" onclick="go('s-c-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="showMap()"><svg viewBox="0 0 16 16"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/></svg><span>Map</span></div>
+        <div class="nt" onclick="go('s-c-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt on" onclick="go('s-c-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div class="s" id="s-a-home">
+      <div class="sh"><div><div class="st">Admin dashboard</div><div class="ss">CleanStream · Cebu City</div></div><div class="ibt" onclick="go('s-a-alerts')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><div class="npip"></div></div></div>
+      <div class="sb">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <span class="role-pill" style="background:var(--blue-bg);color:var(--blue-text)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><rect x="2" y="8" width="12" height="7" rx="1"/><path d="M5 8V6a3 3 0 0 1 6 0v2"/></svg>Administrator</span>
+          <span style="font-size:10px;color:var(--blue-text);cursor:pointer;font-weight:500" onclick="go('s-a-profile')">My profile →</span>
+        </div>
+        <div class="sgrid sc4">
+          <div class="scard"><div class="sv" style="font-size:16px">142</div><div class="sl">Reports</div></div>
+          <div class="scard"><div class="sv" style="color:var(--critical);font-size:16px">5</div><div class="sl">Critical</div></div>
+          <div class="scard"><div class="sv" style="color:var(--red);font-size:16px">18</div><div class="sl">High</div></div>
+          <div class="scard"><div class="sv" style="color:var(--amber);font-size:16px">34</div><div class="sl">Pending</div></div>
+        </div>
+        <div class="mapa">
+          <svg class="mgrid" width="100%" height="100%"><defs><pattern id="g2" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0L0 0 0 22" fill="none" stroke="#1D9E75" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g2)"/></svg>
+          <div class="pin prc" style="top:28%;left:22%"></div><div class="pin pr" style="top:20%;left:63%"></div>
+          <div class="pin py" style="top:52%;left:54%"></div><div class="pin pg" style="top:38%;left:78%"></div>
+          <div class="mtag">Waste hotspots · 4 zones</div>
+          <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:500;background:rgba(255,255,255,.9);color:var(--teal-dark);padding:2px 8px;border-radius:8px;display:flex;align-items:center;gap:4px"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="var(--teal-dark)" stroke-width="2.2" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>Captured via mobile GPS</div>
+        </div>
+        <div class="mleg"><div class="ml"><div class="mld" style="background:var(--critical)"></div>Critical</div><div class="ml"><div class="mld" style="background:var(--red)"></div>High</div><div class="ml"><div class="mld" style="background:var(--amber)"></div>Mod</div><div class="ml"><div class="mld" style="background:var(--teal)"></div>Low</div></div>
+        <div class="slbl">Priority alerts</div>
+        <div class="ni urg" style="background:var(--critical-bg);border-color:rgba(192,57,43,.2)" onclick="go('s-a-schedule')"><div class="nd" style="background:var(--critical)"></div><div style="flex:1"><div class="nt2" style="color:var(--critical-text)">CRITICAL — Guadalupe Waterway</div><div class="ns" style="color:var(--critical-text);opacity:.7">Hazardous waste · 5 min ago</div><div style="margin-top:5px"><span class="badge bcrit">Specialist team needed</span></div></div></div>
+        <div class="ni urg" onclick="go('s-a-schedule')"><div class="nd" style="background:var(--red)"></div><div style="flex:1"><div class="nt2">High — Punta Princesa Canal</div><div class="ns">Plastic surge · CNN: 97% · 12 min ago</div><div style="margin-top:5px"><span class="badge bh">Dispatch team</span></div></div></div>
+      </div>
+      <div class="nav">
+        <div class="nt on" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-a-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN ANALYTICS -->
+    <div class="s" id="s-a-analytics">
+      <div class="sh"><div class="st">Analytics</div><div style="font-size:11px;color:var(--teal);padding:4px 8px;border-radius:8px;cursor:pointer;background:var(--teal-light)" onclick="toast('CSV exported')">Export</div></div>
+      <div class="sb">
+        <div class="kpi-row">
+          <div class="kpi-card"><div class="kpi-val" style="color:var(--teal)">142</div><div class="kpi-lbl">Total reports</div><div class="kpi-trend trend-up">↑ 23% vs last month</div></div>
+          <div class="kpi-card"><div class="kpi-val" style="color:var(--green)">78%</div><div class="kpi-lbl">Resolution rate</div><div class="kpi-trend trend-up">↑ 12% improvement</div></div>
+          <div class="kpi-card"><div class="kpi-val" style="color:var(--amber)">14h</div><div class="kpi-lbl">Avg response</div><div class="kpi-trend trend-dn">↓ 3h slower</div></div>
+          <div class="kpi-card"><div class="kpi-val" style="color:var(--red)">23</div><div class="kpi-lbl">Hazardous</div><div class="kpi-trend trend-dn">↑ 4 this week</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Monthly reports (2026)</div>
+          <div class="bar-chart">
+            <div class="bar-col"><div class="bar-rect" style="height:28px;background:var(--blue-bg)"></div><div class="bar-lbl">Jan</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:36px;background:var(--blue-bg)"></div><div class="bar-lbl">Feb</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:42px;background:var(--blue-bg)"></div><div class="bar-lbl">Mar</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:60px;background:var(--teal)"></div><div class="bar-lbl">Apr</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:18px;background:var(--gray-mid)"></div><div class="bar-lbl">May</div></div>
+            <div class="bar-col"><div class="bar-rect" style="height:12px;background:var(--gray-mid)"></div><div class="bar-lbl">Jun</div></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Waste type distribution</div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#E6F1FB" stroke-width="14"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#378ADD" stroke-width="14" stroke-dasharray="119 176" stroke-dashoffset="44" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="28 176" stroke-dashoffset="-75" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="28" fill="none" stroke="#C0392B" stroke-width="14" stroke-dasharray="18 176" stroke-dashoffset="-103" transform="rotate(-90 40 40)"/>
+              <text x="40" y="44" text-anchor="middle" font-size="9" fill="var(--text-muted)">142</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="dl-row"><div class="dl-dot" style="background:#378ADD"></div>Plastic 68%</div>
+              <div class="dl-row"><div class="dl-dot" style="background:var(--green)"></div>Organic 16%</div>
+              <div class="dl-row"><div class="dl-dot" style="background:#C0392B"></div>Hazardous 10%</div>
+            </div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Most polluted barangays</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;width:88px;color:var(--text-muted)">Guadalupe</span><div style="flex:1;height:9px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:94%;background:#C0392B;border-radius:3px"></div></div><span style="font-size:10px;color:var(--text-muted)">94%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;width:88px;color:var(--text-muted)">Punta Princesa</span><div style="flex:1;height:9px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:87%;background:var(--red);border-radius:3px"></div></div><span style="font-size:10px;color:var(--text-muted)">87%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;width:88px;color:var(--text-muted)">Labangon</span><div style="flex:1;height:9px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:62%;background:var(--amber);border-radius:3px"></div></div><span style="font-size:10px;color:var(--text-muted)">62%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;width:88px;color:var(--text-muted)">Mambaling</span><div style="flex:1;height:9px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:41%;background:var(--blue);border-radius:3px"></div></div><span style="font-size:10px;color:var(--text-muted)">41%</span></div>
+            <div style="display:flex;align-items:center;gap:8px"><span style="font-size:10px;width:88px;color:var(--text-muted)">Kinasang-an</span><div style="flex:1;height:9px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:28%;background:var(--teal);border-radius:3px"></div></div><span style="font-size:10px;color:var(--text-muted)">28%</span></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">AI classification summary</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid var(--border)"><span style="font-size:11px;color:var(--text-muted)">Total CNN scans</span><span style="font-size:11px;font-weight:500">142</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid var(--border)"><span style="font-size:11px;color:var(--text-muted)">Avg confidence</span><span style="font-size:11px;font-weight:500;color:var(--teal)">94.7%</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:.5px solid var(--border)"><span style="font-size:11px;color:var(--text-muted)">Hazardous flags</span><span style="font-size:11px;font-weight:500;color:var(--red)">23</span></div>
+            <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="font-size:11px;color:var(--text-muted)">Model version</span><span style="font-size:11px;font-weight:500">CNN v2.4</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt on" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-a-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN SCHEDULE -->
+    <div class="s" id="s-a-schedule">
+      <div class="sh"><div class="bbtn" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">Schedule cleanup</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div class="sev-ban" style="border-left-color:var(--critical)">
+          <div style="font-size:14px;font-weight:500">Guadalupe Waterway</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:3px">Critical · Hazardous waste</div>
+          <div style="margin-top:6px;display:flex;gap:5px"><span class="badge bcrit">CNN: 99.1%</span><span class="badge" style="background:var(--orange-bg);color:var(--orange-text)">Vol. ~5.8m³</span></div>
+        </div>
+        <div class="sc-card"><div class="sc-t">AI-suggested schedule</div>
+          <div class="sc-row"><span class="sk">Date</span><span class="sv2">April 5, 2026</span></div>
+          <div class="sc-row"><span class="sk">Time</span><span class="sv2">6:00 AM – 2:00 PM</span></div>
+          <div class="sc-row"><span class="sk">Personnel</span><span class="sv2">8–10 (hazmat)</span></div>
+          <div class="sc-row"><span class="sk">Priority</span><span class="sv2" style="color:var(--critical-text)">CRITICAL</span></div>
+        </div>
+        <div class="fld"><div class="flbl">Assign team</div><div class="fbox ph" onclick="cycleTeam(this)">Select team<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></div></div>
+        <div class="fld"><div class="flbl">Assign barangay unit</div><div class="fbox ph" onclick="toast('Guadalupe BHW assigned')">Select unit<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></div></div>
+        <div class="arow"><button class="aapp" onclick="approveSched()">Approve</button><button class="amod" onclick="toast('Edit mode')">Modify</button></div>
+        <div class="sovl" id="sched-sovl"><div class="s-circ"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></div><div class="s-t">Schedule approved!</div><div class="s-s">Specialist team notified. Apr 5, 6 AM.</div><button class="s-b" onclick="document.getElementById('sched-sovl').classList.remove('on');go('s-a-home')">Back</button></div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt on" onclick="go('s-a-schedule')"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg><span>Schedule</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-a-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN MESSAGES -->
+    <div class="s" id="s-a-messages">
+      <div class="sh"><div class="st">Messages</div><div class="ibt" onclick="toast('Search')"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M11 11L14 14"/></svg></div></div>
+      <div class="sb">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0"><div class="slbl">Conversations</div><span style="font-size:11px;background:var(--red-bg);color:var(--red-text);padding:2px 8px;border-radius:20px;font-weight:500">3 unread</span></div>
+        <div class="cvi unr" onclick="openAdminChat('juan')"><div class="cav cat">JM</div><div class="cvb"><div class="cvn">Juan Macaraeg</div><div class="cvp">Is the chemical waste dangerous?</div><div class="cvtag">Report #082 · Punta Princesa</div></div><div class="cvm"><div class="cvt">9:41 AM</div><div class="cvp2"></div></div></div>
+        <div class="cvi unr" onclick="openAdminChat('maria')"><div class="cav caa">MS</div><div class="cvb"><div class="cvn">Maria Santos</div><div class="cvp">The hazmat smell is getting worse</div><div class="cvtag">Report #091 · Guadalupe</div></div><div class="cvm"><div class="cvt">8:55 AM</div><div class="cvp2"></div></div></div>
+        <div class="cvi" onclick="openAdminChat('rico')"><div class="cav cab">RT</div><div class="cvb"><div class="cvn">Rico Tabañag</div><div class="cvp">Thank you for the fast response!</div><div class="cvtag">Report #078 · Labangon</div></div><div class="cvm"><div class="cvt">Apr 3</div></div></div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt on" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-a-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN CHAT THREAD -->
+    <div class="s" id="s-a-chat">
+      <div id="a-chat-hdr" class="chat-hdr"></div>
+      <div class="chat-bd" id="a-chat-bd"></div>
+      <div class="qrs"><div class="qrc" onclick="aQR(this)">Team dispatched</div><div class="qrc" onclick="aQR(this)">Hazmat en route</div><div class="qrc" onclick="aQR(this)">Maintain 20m distance</div><div class="qrc" onclick="aQR(this)">Cleanup Apr 5</div><div class="qrc" onclick="aQR(this)">Thank you!</div></div>
+      <div class="chat-in-bar"><input class="chat-f" id="a-chat-in" placeholder="Reply..." onkeydown="if(event.key==='Enter')aSend()"/><div class="sndbtn" onclick="aSend()"><svg viewBox="0 0 16 16"><path d="M14 2L2 7l5 2 2 5 5-12z"/></svg></div></div>
+    </div>
+
+    <!-- ADMIN ALERTS -->
+    <div class="s" id="s-a-alerts">
+      <div class="sh"><div class="st">Alerts</div><div style="font-size:12px;color:var(--teal);cursor:pointer;padding:4px 8px;border-radius:8px" onclick="markAllAdmin()">Clear all</div></div>
+      <div class="sb" id="a-alerts-body">
+        <div class="notif-section-hdr">Critical</div>
+        <div class="ni" id="an0" style="background:var(--critical-bg);border-color:rgba(192,57,43,.2)" onclick="dismissN('an0')"><div class="nd" style="background:var(--critical)"></div><div style="flex:1"><div class="nt2" style="color:var(--critical-text)">CRITICAL — Guadalupe</div><div class="ns" style="color:var(--critical-text);opacity:.8">Hazardous waste · Specialist needed</div><div style="margin-top:5px"><span class="badge bcrit">Immediate</span></div></div></div>
+        <div class="notif-section-hdr">High priority</div>
+        <div class="ni urg" id="an1" onclick="dismissN('an1')"><div class="nd" style="background:var(--red)"></div><div style="flex:1"><div class="nt2">High — Punta Princesa</div><div class="ns">Plastic surge · CNN 97.4% · 2 min ago</div><div style="margin-top:5px"><span class="badge bh">Dispatch</span></div></div></div>
+        <div class="ni urg" id="an2" onclick="dismissN('an2')"><div class="nd" style="background:var(--red)"></div><div style="flex:1"><div class="nt2">High — Labangon River</div><div class="ns">Metal debris · 30 min ago</div></div></div>
+        <div class="notif-section-hdr">Updates</div>
+        <div class="ni" id="an3" onclick="dismissN('an3')"><div class="nd" style="background:var(--amber)"></div><div style="flex:1"><div class="nt2">Moderate — Kinasang-an</div><div class="ns">3 reports · 1h ago</div></div></div>
+        <div class="ni" id="an4" onclick="go('s-a-messages')"><div class="nd" style="background:var(--blue)"></div><div style="flex:1"><div class="nt2">3 new messages</div><div class="ns">Juan, Maria, Rico replied</div></div></div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt on" onclick="go('s-a-alerts')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><span>Alerts</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN HISTORY -->
+    <div class="s" id="s-a-history">
+      <div class="sh">
+        <div><div class="st">History</div><div class="ss">BSP check-ins &amp; completions</div></div>
+        <div id="a-hist-new-dot" style="width:8px;height:8px;border-radius:50%;background:var(--amber);display:none;flex-shrink:0"></div>
+      </div>
+      <div class="sb" id="a-history-body">
+        <div class="hist-empty">No barangay activity yet.<br>Check-ins and completions will appear here.</div>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt on" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-a-alerts')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><span>Alerts</span></div>
+      </div>
+    </div>
+
+    <!-- ADMIN PROFILE -->
+    <div class="s" id="s-a-profile">
+      <div class="sh"><div class="bbtn" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">My profile</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px">
+          <div class="prof-av" style="background:var(--blue-bg);color:#163A75">RA</div>
+          <div class="prof-name">Rodrigo Alcantara</div>
+          <div class="prof-role-tag" style="background:var(--blue-bg);color:var(--blue-text)"><svg viewBox="0 0 16 16" style="width:12px;height:12px;fill:none;stroke:var(--blue-text);stroke-width:2;stroke-linecap:round"><rect x="2" y="8" width="12" height="7" rx="1"/><path d="M5 8V6a3 3 0 0 1 6 0v2"/></svg>Administrator</div>
+        </div>
+        <div class="prof-stat-row">
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--blue-text)">142</div><div class="prof-stat-l">Reports</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--teal)">98</div><div class="prof-stat-l">Resolved</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--amber)">44</div><div class="prof-stat-l">Active</div></div>
+        </div>
+        <div class="prof-section">Account info</div>
+        <div class="prof-card">
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><path d="M2 4l6 5 6-5M2 4h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z"/></svg></div><div><div class="prof-row-lbl">Email</div><div class="prof-row-val">r.alcantara@cenro.cebu.gov.ph</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><rect x="2" y="6" width="12" height="8" rx="1"/><path d="M5 6V4a3 3 0 0 1 6 0v2"/></svg></div><div><div class="prof-row-lbl">Employee ID</div><div class="prof-row-val">CENRO-2024-0042</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><rect x="2" y="2" width="12" height="12" rx="1"/><path d="M5 6h6M5 9h4"/></svg></div><div><div class="prof-row-lbl">Agency</div><div class="prof-row-val">CENRO, Cebu City</div></div></div>
+          <div class="prof-row" style="border:none"><div class="prof-row-ico" style="background:var(--blue-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg></div><div><div class="prof-row-lbl">Jurisdiction</div><div class="prof-row-val">Cebu City — All barangays</div></div></div>
+        </div>
+        <div class="prof-section">Cleanup performance</div>
+        <div class="prof-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span style="font-size:12px">Resolution rate</span><span style="font-size:13px;font-weight:500;color:var(--blue-text)">69%</span></div>
+          <div style="height:6px;background:var(--gray-bg);border-radius:3px;overflow:hidden"><div style="height:100%;width:69%;background:var(--blue-text);border-radius:3px"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px">
+            <div style="text-align:center"><div style="font-size:12px;font-weight:500">6</div><div style="font-size:10px;color:var(--text-muted)">Scheduled</div></div>
+            <div style="text-align:center"><div style="font-size:12px;font-weight:500;color:var(--teal)">4</div><div style="font-size:10px;color:var(--text-muted)">Completed</div></div>
+            <div style="text-align:center"><div style="font-size:12px;font-weight:500;color:var(--amber)">2</div><div style="font-size:10px;color:var(--text-muted)">Ongoing</div></div>
+          </div>
+        </div>
+        <div class="prof-section">Settings</div>
+        <div class="prof-card">
+          <div class="prof-row" style="cursor:pointer" onclick="toast('Alert settings')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg></div><div style="flex:1"><div class="prof-row-val">Alert notifications</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+          <div class="prof-row" style="cursor:pointer;border:none" onclick="toast('Change password')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><rect x="4" y="7" width="8" height="7" rx="1"/><path d="M6 7V5a2 2 0 0 1 4 0v2"/></svg></div><div style="flex:1"><div class="prof-row-val">Change password</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+        </div>
+        <button class="prof-edit-btn" style="background:var(--blue-bg);color:var(--blue-text)" onclick="toast('Edit profile')"><svg viewBox="0 0 16 16" style="stroke:var(--blue-text)"><path d="M11 2l3 3-9 9H2v-3L11 2z"/></svg>Edit profile</button>
+        <button class="prof-logout" onclick="doLogout()"><svg viewBox="0 0 16 16"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l4-4-4-4M14 7H6"/></svg>Sign out</button>
+      </div>
+      <div class="nav">
+        <div class="nt" onclick="go('s-a-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-a-analytics')"><svg viewBox="0 0 16 16"><path d="M2 12l4-6 4 3 4-7"/></svg><span>Analytics</span></div>
+        <div class="nt" onclick="go('s-a-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt on" onclick="go('s-a-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY DASHBOARD -->
+    <div class="s bg-brgy" id="s-b-home">
+      <div class="sh" style="background:var(--white)">
+        <div><div class="st">Barangay portal</div><div class="ss" id="b-greet">Punta Princesa BHW</div></div>
+        <div class="ibt" onclick="go('s-b-alerts')"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><div class="npip" style="background:var(--brgy)"></div></div>
+      </div>
+      <div class="sb">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+          <span class="brgy-pill"><svg viewBox="0 0 16 16"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg>Barangay Personnel</span>
+          <span style="font-size:10px;color:var(--brgy-dark);cursor:pointer;font-weight:500" onclick="go('s-b-profile')">My profile →</span>
+        </div>
+        <div style="background:var(--brgy-light);border-radius:12px;padding:11px 13px;border:.5px solid var(--brgy-border);display:flex;flex-direction:column;gap:5px;flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between"><div style="font-size:12px;font-weight:500;color:var(--brgy-dark)">📋 Latest admin instruction</div><span style="font-size:10px;color:var(--brgy);cursor:pointer" onclick="go('s-b-schedule')">View schedule →</span></div>
+          <div style="font-size:11px;color:var(--brgy-deep);line-height:1.5">Checkpoint A — Apr 5, 7 AM. Hazmat protocol. Coordinate with Team A.</div>
+          <div style="font-size:9px;color:var(--brgy-dark);opacity:.65">Admin · Apr 4, 10:30 AM</div>
+        </div>
+        <div class="sgrid sc2">
+          <div class="scard"><div class="sv" style="color:var(--brgy)">3</div><div class="sl">Checkpoints</div></div>
+          <div class="scard"><div class="sv" style="color:var(--amber)">2</div><div class="sl">Due this week</div></div>
+          <div class="scard"><div class="sv" style="color:var(--red)">1</div><div class="sl">High alerts</div></div>
+          <div class="scard"><div class="sv" style="color:var(--teal)">7</div><div class="sl">Reports filed</div></div>
+        </div>
+        <div style="background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:8px">🗓️ BSP Regular Schedule</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px"><div style="font-size:9px;font-weight:600;background:var(--brgy-light);color:var(--brgy-dark);padding:2px 6px;border-radius:6px;min-width:28px;text-align:center;flex-shrink:0">MON</div><div style="font-size:11px;color:var(--text-secondary)">Checkpoint A · Punta Princesa Bridge · 7:00 AM</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="font-size:9px;font-weight:600;background:var(--brgy-light);color:var(--brgy-dark);padding:2px 6px;border-radius:6px;min-width:28px;text-align:center;flex-shrink:0">WED</div><div style="font-size:11px;color:var(--text-secondary)">Checkpoint B · Labangon Creek Junction · 8:00 AM</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="font-size:9px;font-weight:600;background:var(--brgy-light);color:var(--brgy-dark);padding:2px 6px;border-radius:6px;min-width:28px;text-align:center;flex-shrink:0">THU</div><div style="font-size:11px;color:var(--text-secondary)">Checkpoint A · Punta Princesa Bridge · 7:00 AM</div></div>
+            <div style="display:flex;align-items:center;gap:8px"><div style="font-size:9px;font-weight:600;background:var(--brgy-light);color:var(--brgy-dark);padding:2px 6px;border-radius:6px;min-width:28px;text-align:center;flex-shrink:0">FRI</div><div style="font-size:11px;color:var(--text-secondary)">Checkpoint C · Mambaling Canal · 7:30 AM</div></div>
+          </div>
+          <div style="margin-top:10px;padding-top:9px;border-top:.5px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:10px;color:var(--text-hint)" id="alarm-next-label">Next alarm auto-schedules</span>
+            <button onclick="demoAlarm()" style="background:var(--red-bg);color:var(--red-text);border:.5px solid rgba(224,75,74,0.3);border-radius:10px;padding:5px 12px;font-size:10px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              Test Alarm
+            </button>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;color:var(--text-primary);margin-bottom:8px">⚙️ Smart Features</div>
+          <div style="display:flex;flex-direction:column;gap:0">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:.5px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:var(--teal-light);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--teal-dark)" stroke-width="2" stroke-linecap="round"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg></div><span style="font-size:11px;color:var(--text-primary)">Auto-reminder enabled</span></div>
+              <span style="font-size:9px;font-weight:600;background:var(--teal-light);color:var(--teal-dark);padding:2px 8px;border-radius:20px">Active</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:.5px solid var(--border)">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:var(--red-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--red-text)" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11v.5"/></svg></div><span style="font-size:11px;color:var(--text-primary)">Missed inspection alerts</span></div>
+              <span style="font-size:9px;font-weight:600;background:var(--amber-bg);color:var(--amber-text);padding:2px 8px;border-radius:20px">1 pending</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0">
+              <div style="display:flex;align-items:center;gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:var(--brgy-light);display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--brgy-dark)" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg></div><span style="font-size:11px;color:var(--text-primary)">Next scheduled patrol</span></div>
+              <span style="font-size:9px;font-weight:600;background:var(--brgy-light);color:var(--brgy-dark);padding:2px 8px;border-radius:20px">Apr 5 · 7 AM</span>
+            </div>
+          </div>
+        </div>
+        <div class="slbl">Waterway zone map</div>
+        <div class="mapa" style="background:#F5E8D0;cursor:pointer" onclick="showMap()">
+          <svg class="mgrid" width="100%" height="100%"><defs><pattern id="g3" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0L0 0 0 22" fill="none" stroke="#C97B2A" stroke-width=".5"/></pattern></defs><rect width="100%" height="100%" fill="url(#g3)"/></svg>
+          <div class="pin pr" style="top:30%;left:28%"></div><div class="pin py" style="top:50%;left:55%"></div><div class="pin pg" style="top:65%;left:70%"></div>
+          <div class="mtag" style="color:var(--brgy-dark)">3 checkpoints · Tap to expand</div>
+          <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:500;background:rgba(255,255,255,.9);color:var(--brgy-dark);padding:2px 8px;border-radius:8px;display:flex;align-items:center;gap:4px"><svg width="9" height="9" viewBox="0 0 16 16" fill="none" stroke="var(--brgy-dark)" stroke-width="2.2" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>Mobile GPS</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--white);border-radius:10px;padding:8px 12px;border:.5px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--brgy)" stroke-width="2" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg><span style="font-size:11px;color:var(--text-secondary)">Checkpoint A — Punta Princesa</span></div>
+            <span style="font-size:10px;font-weight:500;color:var(--brgy)">~0.8 km away</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--white);border-radius:10px;padding:8px 12px;border:.5px solid var(--border)">
+            <div style="display:flex;align-items:center;gap:7px"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="var(--text-hint)" stroke-width="2" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg><span style="font-size:11px;color:var(--text-secondary)">Checkpoint B — Labangon Creek</span></div>
+            <span style="font-size:10px;font-weight:500;color:var(--text-muted)">~2.3 km away</span>
+          </div>
+        </div>
+        <div class="slbl">Assigned cleanups</div>
+        <div class="ptl-card">
+          <div class="ptl-hd"><div><div class="ptl-name">Checkpoint A — Punta Princesa</div><div class="ptl-meta">Due: Apr 5 · 7:00 AM · Every Mon &amp; Thu</div></div><span class="badge bh">High</span></div>
+          <div class="ptl-bar-wrap"><div class="ptl-bar" id="ptl1-bar" style="width:0%;background:var(--brgy)"></div></div>
+          <div class="ptl-foot"><span id="ptl1-status" style="font-size:10px;color:var(--text-muted)">Not started</span><span class="badge bg" id="ptl1-badge">Assigned</span></div>
+          <div style="display:flex;gap:6px"><button class="brgy-btn-s" style="flex:1" onclick="toast('Navigation opened')">Navigate</button><button class="brgy-btn-p" style="flex:1" id="ptl1-btn" onclick="updateCleanupB('ptl1-bar','ptl1-status','ptl1-badge','ptl1-btn')">Mark in progress</button></div>
+        </div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt on" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd" style="background:var(--brgy)"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY SCHEDULE — Calendar with regular schedule -->
+    <div class="s bg-brgy" id="s-b-schedule">
+      <div class="sh" style="background:var(--white)"><div class="bbtn" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">Monitoring schedule</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div style="background:var(--white);border-radius:14px;padding:12px 14px;border:.5px solid var(--border);flex-shrink:0">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+            <div style="font-size:13px;font-weight:500">April 2026</div>
+            <div style="display:flex;gap:6px"><div class="ibt" style="width:26px;height:26px" onclick="toast('Previous month')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="ibt" style="width:26px;height:26px" onclick="toast('Next month')"><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5"/></svg></div></div>
+          </div>
+          <div class="cal-header"><div class="cal-day-hdr">S</div><div class="cal-day-hdr">M</div><div class="cal-day-hdr">T</div><div class="cal-day-hdr">W</div><div class="cal-day-hdr">T</div><div class="cal-day-hdr">F</div><div class="cal-day-hdr">S</div></div>
+          <div class="cal-grid" id="cal-grid"></div>
+        </div>
+        <div style="background:var(--brgy-light);border-radius:12px;padding:11px 13px;border:.5px solid var(--brgy-border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;color:var(--brgy-dark);margin-bottom:6px">📋 Standing reporting schedule</div>
+          <div style="font-size:11px;color:var(--brgy-deep);line-height:1.8">
+            <strong>Mon &amp; Thu</strong> — Checkpoint A · Punta Princesa Bridge · 7:00 AM<br/>
+            <strong>Wednesday</strong> — Checkpoint B · Labangon Creek Junction · 8:00 AM<br/>
+            <strong>Friday</strong> — Checkpoint C · Mambaling Canal · 7:30 AM<br/>
+            <span style="color:var(--brgy-dark);font-weight:500">All reports due before 10 AM on assigned days.</span>
+          </div>
+        </div>
+        <div style="background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;margin-bottom:8px">This week</div>
+          <div style="display:flex;gap:7px;margin-bottom:8px">
+            <div style="flex:1;text-align:center;background:var(--brgy-light);border-radius:8px;padding:7px"><div style="font-size:14px;font-weight:500;color:var(--brgy)">3</div><div style="font-size:9px;color:var(--brgy-dark)">Scheduled</div></div>
+            <div style="flex:1;text-align:center;background:var(--teal-light);border-radius:8px;padding:7px"><div style="font-size:14px;font-weight:500;color:var(--teal)">1</div><div style="font-size:9px;color:var(--teal-dark)">Done</div></div>
+            <div style="flex:1;text-align:center;background:var(--amber-bg);border-radius:8px;padding:7px"><div style="font-size:14px;font-weight:500;color:var(--amber)">2</div><div style="font-size:9px;color:var(--amber-text)">Pending</div></div>
+          </div>
+          <div style="height:4px;background:var(--gray-bg);border-radius:2px;overflow:hidden"><div style="height:100%;width:33%;background:var(--brgy);border-radius:2px"></div></div>
+          <div style="font-size:10px;color:var(--text-muted);margin-top:4px">1 of 3 inspections completed</div>
+        </div>
+        <div class="slbl">Upcoming inspections</div>
+        <div class="sched-card">
+          <div class="sched-top"><div><div class="sched-name">Checkpoint A — Punta Princesa Bridge</div><div class="sched-time">📅 Apr 5, 2026 · 7:00 AM · Mon &amp; Thu routine</div></div><span class="badge bh">High</span></div>
+          <div style="font-size:11px;color:var(--text-muted)">Hazmat protocol. Document before/after. Report by 10 AM.</div>
+          <div class="sched-status"><span class="badge bg">Assigned</span><button class="checkin-btn" id="ci1" onclick="doCheckIn('ci1','Checkpoint A')">Check in</button></div>
+        </div>
+        <div class="sched-card">
+          <div class="sched-top"><div><div class="sched-name">Checkpoint B — Labangon Creek Junction</div><div class="sched-time">📅 Apr 7, 2026 · 8:00 AM · Wednesday routine</div></div><span class="badge bm">Moderate</span></div>
+          <div style="font-size:11px;color:var(--text-muted)">Status update by 5 PM. Monitor water flow and waste levels.</div>
+          <div class="sched-status"><span class="badge bp">Upcoming</span><button class="checkin-btn" id="ci2" onclick="toast('Check-in opens Apr 7 at 7:30 AM')">Check in</button></div>
+        </div>
+        <div class="sched-card">
+          <div class="sched-top"><div><div class="sched-name">Checkpoint C — Mambaling Canal</div><div class="sched-time">📅 Apr 10, 2026 · 7:30 AM · Friday routine</div></div><span class="badge bl">Low</span></div>
+          <div style="font-size:11px;color:var(--text-muted)">Routine monitoring. Document water clarity and debris level.</div>
+          <div class="sched-status"><span class="badge bp">Upcoming</span><button class="checkin-btn" id="ci3" onclick="toast('Check-in opens Apr 10 at 7 AM')">Check in</button></div>
+        </div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt on" onclick="go('s-b-schedule')"><svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg><span>Schedule</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY REPORT — Camera-only + GPS -->
+    <div class="s bg-brgy" id="s-b-report">
+      <div class="sh" style="background:var(--white)"><div class="bbtn" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">Checkpoint report</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div style="background:var(--brgy-light);border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:flex-start;border:.5px solid var(--brgy-border);flex-shrink:0">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--brgy-dark)" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg>
+          <div style="font-size:11px;color:var(--brgy-deep);line-height:1.5">Field report from assigned checkpoint. GPS + timestamp auto-applied. Camera-only capture required.</div>
+        </div>
+        <div class="fld"><div class="flbl">Select checkpoint</div><div class="fbox ph" onclick="cycleCP(this)">Select checkpoint<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></div></div>
+        <div class="cam-live" style="border-color:var(--brgy-mid)" onclick="toast('Camera opened — live capture required')">
+          <div class="cam-live-badge"><div class="cam-dot"></div>LIVE CAMERA REQUIRED</div>
+          <div class="cam-live-inner"><svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span>Tap to photograph waste area</span></div>
+        </div>
+        <!-- Geolocation card for barangay -->
+        <div class="geo-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+            <div style="font-size:12px;font-weight:500">📍 GPS auto-detected</div>
+            <div class="geo-verified"><svg viewBox="0 0 12 12"><path d="M2 6l3 3 5-5"/></svg>Verified</div>
+          </div>
+          <div style="background:var(--brgy-light);border-radius:8px;height:60px;display:flex;align-items:center;justify-content:center;gap:8px" id="b-geo-map">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="var(--brgy-dark)" stroke-width="1.8" stroke-linecap="round"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg>
+            <div><div style="font-size:11px;font-weight:500;color:var(--brgy-dark)" id="b-geo-loc">Punta Princesa Bridge</div><div style="font-size:10px;color:var(--brgy-deep)" id="b-geo-coords">10.3157°N, 123.8854°E</div><div style="font-size:9px;color:var(--brgy-dark)" id="b-geo-ts">Apr 4, 2026 · 9:12 AM</div></div>
+          </div>
+        </div>
+        <div class="fld"><div class="flbl">Waste severity</div><div class="fbox ph" onclick="cycleSeverity(this)">Select severity<svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></div></div>
+        <div class="fld"><div class="flbl">Waste types</div><div style="display:flex;gap:5px;flex-wrap:wrap"><div class="chip" onclick="toggleChipB(this)">Plastic</div><div class="chip" onclick="toggleChipB(this)">Organic</div><div class="chip" onclick="toggleChipB(this)">Hazardous</div><div class="chip" onclick="toggleChipB(this)">Metal</div><div class="chip" onclick="toggleChipB(this)">Electronic</div></div></div>
+        <div class="fld"><div class="flbl">Field notes</div><div class="fbox" style="height:52px;align-items:flex-start;color:var(--text-hint)">Describe the situation...</div></div>
+        <button class="sbtn-brgy" onclick="submitCheckpointReport()">Submit checkpoint report</button>
+        <button class="sbtn-brgy" style="background:var(--brgy-light);color:var(--brgy-dark);border:.5px solid var(--brgy-mid)" onclick="markCheckpointDone()">📍 Mark Checkpoint Complete &amp; Notify Admin</button>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt on" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY MESSAGES -->
+    <div class="s bg-brgy" id="s-b-messages">
+      <div class="sh" style="background:var(--white)"><div class="st">Messages</div><div class="ibt" onclick="toast('Search')"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4"/><path d="M11 11L14 14"/></svg></div></div>
+      <div class="sb">
+        <div class="slbl">Admin conversations</div>
+        <div class="cvi unr" style="border-left-color:var(--brgy)" onclick="go('s-b-chat')">
+          <div class="cav" style="background:var(--blue-bg);color:var(--blue-text)">AD</div>
+          <div class="cvb"><div class="cvn">Admin</div><div class="cvp">Checkpoint A — Hazmat protocol Apr 5.</div><div class="cvtag">Cleanup assignment</div></div>
+          <div class="cvm"><div class="cvt">10:30 AM</div><div style="width:9px;height:9px;border-radius:50%;background:var(--brgy)"></div></div>
+        </div>
+        <div class="cvi" onclick="go('s-b-chat')">
+          <div class="cav" style="background:var(--blue-bg);color:var(--blue-text)">AD</div>
+          <div class="cvb"><div class="cvn">Admin</div><div class="cvp">Checkpoint C verified clean. Good work!</div><div class="cvtag">Cleanup verification</div></div>
+          <div class="cvm"><div class="cvt">Apr 3</div></div>
+        </div>
+        <div style="background:var(--brgy-light);border-radius:12px;padding:11px 13px;border:.5px solid var(--brgy-border);flex-shrink:0">
+          <div style="font-size:12px;font-weight:500;color:var(--brgy-dark);margin-bottom:7px">Quick update to admin</div>
+          <div style="display:flex;flex-wrap:wrap;gap:5px">
+            <div style="padding:5px 10px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--white);font-size:11px;cursor:pointer" onclick="quickMsgB(this)">We're on-site</div>
+            <div style="padding:5px 10px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--white);font-size:11px;cursor:pointer" onclick="quickMsgB(this)">Checkpoint cleared</div>
+            <div style="padding:5px 10px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--white);font-size:11px;cursor:pointer" onclick="quickMsgB(this)">Need support</div>
+            <div style="padding:5px 10px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--white);font-size:11px;cursor:pointer" onclick="quickMsgB(this)">Cleanup complete</div>
+          </div>
+        </div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt on" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><div class="npd" style="background:var(--brgy)"></div><span>Messages</span></div>
+        <div class="nt" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY CHAT -->
+    <div class="s bg-brgy" id="s-b-chat">
+      <div class="chat-hdr" style="background:var(--white)">
+        <div class="bbtn" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div>
+        <div class="cav" style="background:var(--blue-bg);color:var(--blue-text)">AD</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:500">Admin</div><div style="font-size:11px;color:var(--text-muted);display:flex;align-items:center"><span class="odot"></span>Online</div></div>
+      </div>
+      <div class="chat-bd" id="b-chat-bd" style="background:var(--brgy-bg)">
+        <div class="bub bin">Checkpoint A — Hazmat protocol. Team A arrives 7 AM. Document everything.</div><div class="btm l">Admin · 10:30 AM</div>
+        <div class="bub" style="align-self:flex-end;background:var(--brgy);color:#fff;border-radius:16px;border-bottom-right-radius:3px;padding:9px 12px;font-size:12px">Understood. We'll be there at 6:45 AM.</div><div class="btm r">10:35 AM</div>
+        <div class="bub bin">Also check Checkpoint B for organic buildup after.</div><div class="btm l">Admin · 10:37 AM</div>
+      </div>
+      <div class="qrs" style="background:var(--white)">
+        <div style="padding:5px 11px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--brgy-light);font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0" onclick="bQR(this)">We're on-site</div>
+        <div style="padding:5px 11px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--brgy-light);font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0" onclick="bQR(this)">Cleanup complete</div>
+        <div style="padding:5px 11px;border-radius:20px;border:.5px solid var(--brgy-mid);color:var(--brgy-dark);background:var(--brgy-light);font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0" onclick="bQR(this)">Photos submitted</div>
+      </div>
+      <div class="chat-in-bar" style="background:var(--white)">
+        <input class="chat-f" id="b-chat-in" placeholder="Message admin..." onkeydown="if(event.key==='Enter')bSend()"/>
+        <div class="sndbtn" style="background:var(--brgy)" onclick="bSend()"><svg viewBox="0 0 16 16"><path d="M14 2L2 7l5 2 2 5 5-12z"/></svg></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY VALIDATE -->
+    <div class="s bg-brgy" id="s-b-validate">
+      <div class="sh" style="background:var(--white)"><div class="st">Validation assist</div><div style="background:var(--brgy-light);color:var(--brgy-dark);font-size:10px;font-weight:500;padding:3px 9px;border-radius:20px">Optional</div></div>
+      <div class="sb">
+        <div style="background:var(--brgy-light);border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:flex-start;border:.5px solid var(--brgy-border);flex-shrink:0"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="var(--brgy-dark)" stroke-width="1.8" stroke-linecap="round" style="flex-shrink:0;margin-top:1px"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v1"/></svg><div style="font-size:11px;color:var(--brgy-deep);line-height:1.5">Confirm AI waste classifications on-site. Your verification speeds up admin dispatch.</div></div>
+        <div class="slbl">Pending validations</div>
+        <div style="background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:7px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:500">Guadalupe Waterway</span><span class="badge bcrit">Critical</span></div>
+          <div style="background:var(--gray-bg);border-radius:8px;height:50px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--gray-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div style="font-size:11px;color:var(--text-muted)">CNN: Hazardous 55% + Plastic 45% · 99.1%</div>
+          <div style="display:flex;gap:7px"><button style="flex:1;border:none;border-radius:9px;padding:8px;font-size:11px;font-weight:500;cursor:pointer;background:var(--teal-light);color:var(--teal-dark);font-family:inherit" onclick="toast('Confirmed — Admin notified')">Confirm accurate</button><button style="flex:1;border:none;border-radius:9px;padding:8px;font-size:11px;font-weight:500;cursor:pointer;background:var(--red-bg);color:var(--red-text);font-family:inherit" onclick="toast('Dispute filed')">Dispute</button></div>
+        </div>
+        <div style="background:var(--white);border-radius:12px;padding:11px 13px;border:.5px solid var(--border);display:flex;flex-direction:column;gap:7px">
+          <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:13px;font-weight:500">Punta Princesa Canal</span><span class="badge bh">High</span></div>
+          <div style="background:var(--gray-bg);border-radius:8px;height:50px;display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--gray-muted)" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
+          <div style="font-size:11px;color:var(--text-muted)">CNN: Plastic 72% + Organic 13% + Hazardous 9% · 97.4%</div>
+          <div style="display:flex;gap:7px"><button style="flex:1;border:none;border-radius:9px;padding:8px;font-size:11px;font-weight:500;cursor:pointer;background:var(--teal-light);color:var(--teal-dark);font-family:inherit" onclick="toast('Confirmed')">Confirm accurate</button><button style="flex:1;border:none;border-radius:9px;padding:8px;font-size:11px;font-weight:500;cursor:pointer;background:var(--red-bg);color:var(--red-text);font-family:inherit" onclick="toast('Dispute filed')">Dispute</button></div>
+        </div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt on"><svg viewBox="0 0 16 16"><path d="M3 8l4 4 6-6"/></svg><span>Validate</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY ALERTS -->
+    <div class="s bg-brgy" id="s-b-alerts">
+      <div class="sh" style="background:var(--white)"><div class="st">Alerts</div><div style="font-size:12px;color:var(--brgy);cursor:pointer;padding:4px 8px;border-radius:8px" onclick="markBrgyAlerts()">Clear all</div></div>
+      <div class="sb" id="b-notifs-body">
+        <div class="notif-section-hdr">Urgent</div>
+        <div class="ni urg" id="bn1" onclick="go('s-b-schedule')"><div class="nd" style="background:var(--critical)"></div><div style="flex:1"><div class="nt2">CRITICAL — Guadalupe Hazardous</div><div class="ns">Hazmat detected · Stay clear</div><div style="margin-top:5px"><span class="badge bcrit">Stay clear</span></div></div></div>
+        <div class="notif-section-hdr">Schedule reminders</div>
+        <div class="ni" id="bn2" style="background:var(--brgy-light);border-color:var(--brgy-border)" onclick="go('s-b-messages')"><div class="nd" style="background:var(--brgy)"></div><div style="flex:1"><div class="nt2" style="color:var(--brgy-dark)">New admin instruction</div><div class="ns">Cleanup: Checkpoint A · Just now</div></div></div>
+        <div class="ni" id="bn3" onclick="go('s-b-schedule')"><div class="nd" style="background:var(--amber)"></div><div style="flex:1"><div class="nt2">Inspection reminder — Checkpoint A</div><div class="ns">Tomorrow Apr 5 · 7:00 AM</div><div style="margin-top:5px"><span class="badge bg">Tomorrow</span></div></div></div>
+        <div class="ni" id="bn4" onclick="go('s-b-schedule')"><div class="nd" style="background:var(--blue)"></div><div style="flex:1"><div class="nt2">Inspection reminder — Checkpoint B</div><div class="ns">Apr 7 · Wednesday routine · 8:00 AM</div></div></div>
+        <div class="ni" id="bn5" onclick="dismissN('bn5')"><div class="nd" style="background:var(--teal)"></div><div style="flex:1"><div class="nt2">Checkpoint C verified resolved</div><div class="ns">Admin confirmed · Mambaling · 3h ago</div><div style="margin-top:5px"><span class="badge bd">Resolved ✓</span></div></div></div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt on"><svg viewBox="0 0 16 16"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg><span>Alerts</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY PROFILE -->
+    <div class="s bg-brgy" id="s-b-profile">
+      <div class="sh" style="background:var(--white)"><div class="bbtn" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><path d="M10 3L5 8l5 5"/></svg></div><div class="st">My profile</div><div style="width:34px"></div></div>
+      <div class="sb">
+        <div style="display:flex;flex-direction:column;align-items:center;padding:8px 0 4px">
+          <div class="prof-av" style="background:var(--brgy-light);color:var(--brgy-deep)">ML</div>
+          <div class="prof-name">Maria Lim</div>
+          <div class="prof-role-tag" style="background:var(--brgy-light);color:var(--brgy-dark)"><svg viewBox="0 0 16 16" style="width:12px;height:12px;fill:none;stroke:var(--brgy-dark);stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg>Barangay Personnel</div>
+        </div>
+        <div class="prof-stat-row">
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--brgy)">9</div><div class="prof-stat-l">Reports</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--teal)">7</div><div class="prof-stat-l">Completed</div></div>
+          <div class="prof-stat"><div class="prof-stat-v" style="color:var(--amber)">3</div><div class="prof-stat-l">Validated</div></div>
+        </div>
+        <div class="prof-section">Personnel info</div>
+        <div class="prof-card">
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--brgy-light)"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><path d="M2 4l6 5 6-5M2 4h12v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4z"/></svg></div><div><div class="prof-row-lbl">Email</div><div class="prof-row-val">m.lim@puntaprincesa.gov.ph</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--brgy-light)"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><rect x="2" y="6" width="12" height="8" rx="1"/><path d="M5 6V4a3 3 0 0 1 6 0v2"/></svg></div><div><div class="prof-row-lbl">Personnel ID</div><div class="prof-row-val">BRG-2024-PP-07</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--brgy-light)"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><path d="M2 13V7l6-5 6 5v6"/><path d="M6 13v-3h4v3"/></svg></div><div><div class="prof-row-lbl">Barangay unit</div><div class="prof-row-val">Punta Princesa BHW</div></div></div>
+          <div class="prof-row"><div class="prof-row-ico" style="background:var(--brgy-light)"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><path d="M8 2a5 5 0 0 1 5 5c0 3.5-5 8-5 8S3 10 3 7a5 5 0 0 1 5-5z"/><circle cx="8" cy="7" r="1.5"/></svg></div><div><div class="prof-row-lbl">Checkpoints assigned</div><div class="prof-row-val">A, B, C — Punta Princesa zone</div></div></div>
+          <div class="prof-row" style="border:none"><div class="prof-row-ico" style="background:var(--brgy-light)"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M5 1v4M11 1v4M2 7h12"/></svg></div><div><div class="prof-row-lbl">Active since</div><div class="prof-row-val">February 2026</div></div></div>
+        </div>
+        <div class="prof-section">Current assignment</div>
+        <div class="prof-card">
+          <div style="display:flex;align-items:flex-start;gap:8px;padding-bottom:8px;border-bottom:.5px solid var(--border)">
+            <div style="width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:4px;flex-shrink:0"></div>
+            <div><div style="font-size:12px;font-weight:500">Checkpoint A — Punta Princesa</div><div style="font-size:11px;color:var(--text-muted);margin-top:1px">Apr 5 · 7:00 AM · High priority</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:8px"><div style="font-size:11px;color:var(--text-muted);flex:1">Admin: Rodrigo Alcantara</div><span style="font-size:10px;padding:2px 8px;border-radius:20px;background:var(--brgy-light);color:var(--brgy-dark);font-weight:500">Assigned</span></div>
+        </div>
+        <div class="prof-section">Achievements</div>
+        <div class="prof-card">
+          <div class="prof-badge-row">
+            <div class="prof-achievement" style="background:var(--brgy-light);color:var(--brgy-dark);border-color:var(--brgy-mid)">🏘️ Field Ready</div>
+            <div class="prof-achievement" style="background:var(--teal-light);color:var(--teal-dark);border-color:var(--teal-mid)">✅ 5 Cleanups</div>
+            <div class="prof-achievement" style="background:var(--amber-bg);color:var(--amber-text);border-color:#FAC775">📸 Photo Reporter</div>
+          </div>
+        </div>
+        <div class="prof-section">Settings</div>
+        <div class="prof-card">
+          <div class="prof-row" style="cursor:pointer" onclick="toast('Notifications')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><path d="M13 11V7A5 5 0 0 0 3 7v4l-1 2h12l-1-2z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg></div><div style="flex:1"><div class="prof-row-val">Notifications</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+          <div class="prof-row" style="cursor:pointer;border:none" onclick="toast('Change password')"><div class="prof-row-ico" style="background:var(--gray-bg)"><svg viewBox="0 0 16 16" style="stroke:var(--text-muted)"><rect x="4" y="7" width="8" height="7" rx="1"/><path d="M6 7V5a2 2 0 0 1 4 0v2"/></svg></div><div style="flex:1"><div class="prof-row-val">Change password</div></div><svg viewBox="0 0 16 16" style="width:14px;height:14px;fill:none;stroke:var(--text-hint);stroke-width:2;stroke-linecap:round"><path d="M6 3l5 5-5 5"/></svg></div>
+        </div>
+        <button class="prof-edit-btn" style="background:var(--brgy-light);color:var(--brgy-dark)" onclick="toast('Edit profile')"><svg viewBox="0 0 16 16" style="stroke:var(--brgy-dark)"><path d="M11 2l3 3-9 9H2v-3L11 2z"/></svg>Edit profile</button>
+        <button class="prof-logout" onclick="doLogout()"><svg viewBox="0 0 16 16"><path d="M6 2H3a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M10 11l4-4-4-4M14 7H6"/></svg>Sign out</button>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt on" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- BARANGAY HISTORY -->
+    <div class="s bg-brgy" id="s-b-history">
+      <div class="sh" style="background:var(--white)">
+        <div><div class="st">My History</div><div class="ss">Check-ins &amp; Completions</div></div>
+      </div>
+      <div class="sb" id="b-history-body">
+        <div class="hist-empty">No activity recorded yet.<br>Check-ins and checkpoint completions will appear here.</div>
+      </div>
+      <div class="nav nav-brgy" style="background:var(--white);border-top:.5px solid var(--border)">
+        <div class="nt" onclick="go('s-b-home')"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span>Dashboard</span></div>
+        <div class="nt on" onclick="go('s-b-history')"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg><span>History</span></div>
+        <div class="nt" onclick="go('s-b-report')"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg><span>Report</span></div>
+        <div class="nt" onclick="go('s-b-messages')"><svg viewBox="0 0 16 16"><path d="M14 3H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h4l2 2 2-2h4a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1z"/></svg><span>Messages</span></div>
+        <div class="nt" onclick="go('s-b-profile')"><svg viewBox="0 0 16 16"><circle cx="8" cy="5" r="2.5"/><path d="M3 14c0-4 10-4 10 0"/></svg><span>Profile</span></div>
+      </div>
+    </div>
+
+    <!-- GOOGLE MAPS OVERLAY -->
+    <div class="movo" id="map-ov">
+      <div class="movoh">
+        <div class="bbtn" onclick="closeMap()"><svg viewBox="0 0 16 16" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg></div>
+        <div><div style="font-size:14px;font-weight:500">Waste hotspot map</div><div style="font-size:11px;color:var(--text-muted)">Cebu City · Google Maps</div></div>
+      </div>
+      <div class="movob" id="full-map-container">
+        <!-- Google Maps iframe for Cebu City waterways -->
+        <iframe id="full-gmap" 
+          src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d15698.558!2d123.8854!3d10.3157!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sen!2sph!4v1680000000000!5m2!1sen!2sph"
+          width="100%" height="100%" style="border:none;position:absolute;inset:0" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <!-- Waste pins overlay -->
+        <div class="pin prc" style="top:28%;left:22%;width:15px;height:15px;z-index:10"></div><div class="pinlbl" style="top:28%;left:22%;z-index:10">Guadalupe ⚠️</div>
+        <div class="pin pr" style="top:18%;left:62%;width:15px;height:15px;z-index:10"></div><div class="pinlbl" style="top:18%;left:62%;z-index:10">Punta Princesa</div>
+        <div class="pin py" style="top:50%;left:54%;width:15px;height:15px;z-index:10"></div><div class="pinlbl" style="top:50%;left:54%;z-index:10">Labangon</div>
+        <div class="pin pg" style="top:38%;left:78%;width:15px;height:15px;z-index:10"></div><div class="pinlbl" style="top:38%;left:78%;z-index:10">Mambaling</div>
+        <div class="mogtag" style="z-index:10">5 active · 1 critical</div>
+      </div>
+    </div>
+
+    <div class="toast" id="toastEl"></div>
+
+    <!-- BSP Alarm Overlay -->
+    <div class="alarm-overlay" id="alarmOverlay">
+      <div class="alarm-box">
+        <div class="alarm-bell">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <div class="alarm-title">⏰ Inspection Time!</div>
+        <div class="alarm-sub">Your scheduled patrol is starting now.<br>Please proceed to your checkpoint.</div>
+        <div class="alarm-card">
+          <div class="alarm-card-row"><span class="alarm-card-label">Day</span><span class="alarm-card-val" id="alarm-day">—</span></div>
+          <div class="alarm-card-row"><span class="alarm-card-label">Checkpoint</span><span class="alarm-card-val" id="alarm-checkpoint">—</span></div>
+          <div class="alarm-card-row"><span class="alarm-card-label">Location</span><span class="alarm-card-val" id="alarm-location">—</span></div>
+          <div class="alarm-card-row"><span class="alarm-card-label">Time</span><span class="alarm-card-val" id="alarm-time">—</span></div>
+        </div>
+        <div class="alarm-actions">
+          <button class="alarm-btn-checkin" onclick="checkInFromAlarm()">✅ Check In Now</button>
+          <button class="alarm-btn-dismiss" onclick="dismissAlarm()">Dismiss — I'll check in manually</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sc -->
+</div><!-- /phone -->
+
+<script>
+let cur='s-splash', role=null, geoLat=null, geoLng=null;
+const allScreens=[
+  's-splash','s-login','s-signup',
+  's-c-home','s-c-report','s-c-result','s-c-detail','s-c-history','s-c-notifs','s-c-messages','s-c-chat','s-c-profile',
+  's-a-home','s-a-analytics','s-a-schedule','s-a-history','s-a-messages','s-a-chat','s-a-alerts','s-a-profile',
+  's-b-home','s-b-schedule','s-b-history','s-b-report','s-b-messages','s-b-chat','s-b-validate','s-b-alerts','s-b-profile'
+];
+
+// ── Navigation ──
+function go(to){
+  if(to===cur)return;
+  const fe=document.getElementById(cur),te=document.getElementById(to);
+  if(!fe||!te)return;
+  const dir=allScreens.indexOf(to)>=allScreens.indexOf(cur)?1:-1;
+  te.style.transition='none';te.style.transform=`translateX(${dir*28}px)`;te.style.opacity='0';te.style.pointerEvents='none';te.classList.add('on');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    te.style.transition='opacity .22s ease,transform .22s ease';fe.style.transition='opacity .22s ease,transform .22s ease';
+    te.style.transform='translateX(0)';te.style.opacity='1';te.style.pointerEvents='all';
+    fe.style.transform=`translateX(${-dir*28}px)`;fe.style.opacity='0';
+  }));
+  setTimeout(()=>{fe.classList.remove('on');fe.style.cssText='';te.style.transition='';},240);
+  cur=to;
+}
+function goNav(to){go(to);}
+function toast(msg){const t=document.getElementById('toastEl');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2400);}
+
+// ── Role pickers ──
+const loginRole={v:'citizen'},signupRole={v:'citizen'};
+function pickRole(ctx,r){
+  document.getElementById('role-pick-'+ctx).querySelectorAll('.rp-card').forEach(c=>{c.classList.remove('sel');if(c.dataset.role===r)c.classList.add('sel');});
+  if(ctx==='login')loginRole.v=r;else{signupRole.v=r;updateSignupExtra(r);}
+}
+function updateSignupExtra(r){
+  const el=document.getElementById('signup-extra'),n=document.getElementById('signup-notice');
+  if(r==='citizen'){el.innerHTML='<div class="afield"><div class="albl">Barangay</div><input class="ainp" type="text" placeholder="e.g. Punta Princesa"/></div>';n.innerHTML='';}
+  else if(r==='admin'){el.innerHTML='<div class="afield"><div class="albl">Agency</div><input class="ainp" type="text" placeholder="CENRO Cebu City"/></div><div class="afield"><div class="albl">Employee ID</div><input class="ainp" type="text" placeholder="CENRO-2024-0042"/></div>';n.innerHTML='<div style="background:var(--blue-bg);border-radius:10px;padding:9px 12px;font-size:11px;color:var(--blue-text);margin-bottom:10px">Admin accounts require super-admin approval before access.</div>';}
+  else{el.innerHTML='<div class="afield"><div class="albl">Barangay unit</div><input class="ainp" type="text" placeholder="Punta Princesa BHW"/></div><div class="afield"><div class="albl">Personnel ID</div><input class="ainp" type="text" placeholder="BRG-2024-PP-01"/></div>';n.innerHTML='<div style="background:var(--purple-bg);border-radius:10px;padding:9px 12px;font-size:11px;color:var(--purple-text);margin-bottom:10px">Barangay accounts verified by captain before activation.</div>';}
+}
+
+// ── Auth ──
+function doLogin(){
+  role=loginRole.v;toast('Signing in as '+role+'...');
+  setTimeout(()=>{
+    document.getElementById('sub-label').textContent='Signed in as '+role+' · CleanStream v3.0';
+    if(role==='citizen'){document.getElementById('c-greet').textContent='Good morning, Juan';go('s-c-home');}
+    else if(role==='admin')go('s-a-home');
+    else{document.getElementById('b-greet').textContent='Punta Princesa BHW';go('s-b-home');}
+    if(role==='citizen'||role==='barangay')getLocation();
+  },900);
+}
+function doSignup(){
+  role=signupRole.v;
+  if(role==='admin'){toast('Request submitted — pending review');setTimeout(()=>go('s-login'),1200);}
+  else if(role==='barangay'){toast('Account created — pending verification');setTimeout(()=>go('s-login'),1200);}
+  else{toast('Account created! Welcome');setTimeout(()=>{loginRole.v='citizen';doLogin();},1000);}
+}
+function doLogout(){role=null;document.getElementById('sub-label').textContent='AI-powered waterway waste monitoring · Cebu City v3.0';toast('Signed out');setTimeout(()=>go('s-splash'),400);}
+
+// ── BSP Schedule Alarm ──
+const bspSchedule=[
+  {day:1,label:'MON',hour:7,minute:0,checkpoint:'Checkpoint A',location:'Punta Princesa Bridge'},
+  {day:3,label:'WED',hour:8,minute:0,checkpoint:'Checkpoint B',location:'Labangon Creek Junction'},
+  {day:4,label:'THU',hour:7,minute:0,checkpoint:'Checkpoint A',location:'Punta Princesa Bridge'},
+  {day:5,label:'FRI',hour:7,minute:30,checkpoint:'Checkpoint C',location:'Mambaling Canal'}
+];
+let alarmDismissed={};
+
+function checkScheduleAlarm(){
+  if(role!=='barangay')return;
+  const now=new Date();
+  const dayOfWeek=now.getDay(); // 0=Sun,1=Mon...
+  const h=now.getHours(), m=now.getMinutes();
+  for(const s of bspSchedule){
+    if(s.day===dayOfWeek && s.hour===h && s.minute===m){
+      const key=s.label+'-'+h+'-'+m;
+      if(!alarmDismissed[key]){
+        triggerAlarm(s,key);
+        break;
+      }
+    }
+  }
+}
+
+function triggerAlarm(schedule, key){
+  document.getElementById('alarm-day').textContent=schedule.label+'day';
+  document.getElementById('alarm-checkpoint').textContent=schedule.checkpoint;
+  document.getElementById('alarm-location').textContent=schedule.location;
+  document.getElementById('alarm-time').textContent=
+    String(schedule.hour).padStart(2,'0')+':'+String(schedule.minute).padStart(2,'0')+' AM';
+  document.getElementById('alarmOverlay').dataset.key=key||'demo';
+  document.getElementById('alarmOverlay').classList.add('on');
+  // update next label
+  const lbl=document.getElementById('alarm-next-label');
+  if(lbl)lbl.textContent='🔴 Alarm active — check in now';
+}
+
+function dismissAlarm(){
+  const overlay=document.getElementById('alarmOverlay');
+  const key=overlay.dataset.key;
+  if(key)alarmDismissed[key]=true;
+  overlay.classList.remove('on');
+  const lbl=document.getElementById('alarm-next-label');
+  if(lbl)lbl.textContent='Next alarm auto-schedules';
+  toast('Alarm dismissed — remember to check in manually');
+}
+
+function checkInFromAlarm(){
+  const checkpoint=document.getElementById('alarm-checkpoint').textContent;
+  const location=document.getElementById('alarm-location').textContent;
+  document.getElementById('alarmOverlay').classList.remove('on');
+  const lbl=document.getElementById('alarm-next-label');
+  if(lbl)lbl.textContent='✅ Checked in this patrol';
+  recordCheckIn(checkpoint, location);
+  toast('Check-in recorded & sent to Admin ✅');
+  setTimeout(()=>go('s-b-report'),600);
+}
+
+function demoAlarm(){
+  const now=new Date();
+  const dayNames=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const demoSchedule={
+    day:now.getDay(),
+    label:dayNames[now.getDay()],
+    hour:now.getHours(),
+    minute:now.getMinutes(),
+    checkpoint:'Checkpoint A',
+    location:'Punta Princesa Bridge'
+  };
+  triggerAlarm(demoSchedule,'demo-'+Date.now());
+}
+
+// start alarm checker — fires every 60 seconds
+setInterval(checkScheduleAlarm, 60000);
+
+// ── History System ──
+let bHistory=[], aHistory=[], aHistId=0;
+
+function getNowStr(){
+  const n=new Date();
+  return n.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' · '+n.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+}
+
+function recordCheckIn(checkpoint,location){
+  const entry={type:'checkin',checkpoint,location,ts:getNowStr()};
+  bHistory.unshift(entry);
+  renderBHistory();
+  sendCheckInToAdmin(entry);
+}
+
+function sendCheckInToAdmin(entry){
+  const id=++aHistId;
+  aHistory.unshift({id,type:'checkin',checkpoint:entry.checkpoint,location:entry.location,ts:entry.ts,verified:false});
+  renderAHistory();
+  addAdminNotif('checkin',id,entry.checkpoint,entry.location,entry.ts);
+}
+
+function submitCheckpointReport(){
+  toast('Checkpoint report submitted to admin ✓');
+}
+
+function markCheckpointDone(){
+  const cpEl=document.getElementById('alarm-checkpoint');
+  const locEl=document.getElementById('alarm-location');
+  const checkpoint=cpEl&&cpEl.textContent&&cpEl.textContent!=='—'?cpEl.textContent:'Checkpoint A';
+  const location=locEl&&locEl.textContent&&locEl.textContent!=='—'?locEl.textContent:'Punta Princesa Bridge';
+  const entry={type:'completion',checkpoint,location,ts:getNowStr()};
+  bHistory.unshift(entry);
+  renderBHistory();
+  sendCompletionToAdmin(entry);
+  toast('Checkpoint complete — Admin notified ✅');
+  setTimeout(()=>go('s-b-history'),700);
+}
+
+function sendCompletionToAdmin(entry){
+  const id=++aHistId;
+  aHistory.unshift({id,type:'completion',checkpoint:entry.checkpoint,location:entry.location,ts:entry.ts,verified:false});
+  renderAHistory();
+  addAdminNotif('completion',id,entry.checkpoint,entry.location,entry.ts);
+}
+
+function addAdminNotif(type,id,checkpoint,location,ts){
+  // show dot on admin history header
+  const dot=document.getElementById('a-hist-new-dot');
+  if(dot)dot.style.display='block';
+  // light up bell pip on admin home
+  const pip=document.querySelector('#s-a-home .npip');
+  if(pip)pip.style.display='block';
+  // inject into admin alerts feed
+  const body=document.getElementById('a-alerts-body');
+  if(!body)return;
+  const div=document.createElement('div');
+  div.className='ni';
+  div.id='anotif-'+id;
+  if(type==='checkin'){
+    div.style.cssText='background:var(--blue-bg);border-color:rgba(55,138,221,.2)';
+    div.innerHTML=`<div class="nd" style="background:var(--blue)"></div><div style="flex:1"><div class="nt2" style="color:var(--blue-text)">✅ BSP Check-in: ${checkpoint}</div><div class="ns">${location} · ${ts}</div><div style="margin-top:5px"><span class="badge bp">Check-in received</span></div></div>`;
+  } else {
+    div.style.cssText='background:var(--brgy-light);border-color:var(--brgy-border);cursor:pointer';
+    div.onclick=()=>go('s-a-history');
+    div.innerHTML=`<div class="nd" style="background:var(--brgy)"></div><div style="flex:1"><div class="nt2" style="color:var(--brgy-dark)">📍 Checkpoint Done: ${checkpoint}</div><div class="ns">${location} · ${ts}</div><div style="margin-top:5px;display:flex;gap:6px;align-items:center"><span class="badge bm">Awaiting your verification</span><span style="font-size:10px;color:var(--teal);font-weight:600;cursor:pointer" onclick="event.stopPropagation();verifyFromNotif(${id})">Verify →</span></div></div>`;
+  }
+  // insert before first section header
+  const hdr=body.querySelector('.notif-section-hdr');
+  hdr?body.insertBefore(div,hdr):body.prepend(div);
+}
+
+function verifyFromNotif(id){
+  const entry=aHistory.find(e=>e.id===id);
+  if(entry)entry.verified=true;
+  renderAHistory();
+  // update the notif card in alerts feed
+  const card=document.getElementById('anotif-'+id);
+  if(card){
+    card.style.background='var(--teal-light)';card.style.borderColor='rgba(29,158,117,.2)';
+    const title=card.querySelector('.nt2');if(title){title.style.color='var(--teal-dark)';title.textContent='✅ Verified: '+entry.checkpoint;}
+    const badge=card.querySelector('.bm');if(badge){badge.className='badge bd';badge.textContent='Verified ✓';}
+    const verifyBtn=card.querySelector('span[onclick]');if(verifyBtn)verifyBtn.remove();
+  }
+  toast('Checkpoint verified ✅ — Stored in history');
+}
+
+function renderBHistory(){
+  const body=document.getElementById('b-history-body');
+  if(!body)return;
+  if(!bHistory.length){body.innerHTML='<div class="hist-empty">No activity recorded yet.<br>Check-ins and completions appear here.</div>';return;}
+  const checkins=bHistory.filter(e=>e.type==='checkin').length;
+  const completions=bHistory.filter(e=>e.type==='completion').length;
+  let html=`<div class="sgrid sc2"><div class="scard"><div class="sv" style="color:var(--brgy)">${checkins}</div><div class="sl">Check-ins</div></div><div class="scard"><div class="sv" style="color:var(--teal)">${completions}</div><div class="sl">Completed</div></div></div>`;
+  html+='<div class="slbl">Activity log</div><div style="display:flex;flex-direction:column;gap:0;flex-shrink:0">';
+  bHistory.forEach((e,i)=>{
+    const last=i===bHistory.length-1;
+    const color=e.type==='checkin'?'var(--blue)':'var(--teal)';
+    const icon=e.type==='checkin'?'✅':'📍';
+    const label=e.type==='checkin'?'Check-in':'Checkpoint Complete';
+    html+=`<div class="timeline-item"><div class="tl-dot-col"><div class="tl-dot" style="background:${color}"></div>${last?'':'<div class="tl-line"></div>'}</div><div class="tl-body"><div class="tl-title">${icon} ${label} — ${e.checkpoint}</div><div class="tl-sub">${e.location} · ${e.ts}</div></div></div>`;
+  });
+  html+='</div>';
+  body.innerHTML=html;
+}
+
+function renderAHistory(){
+  const body=document.getElementById('a-history-body');
+  if(!body)return;
+  if(!aHistory.length){body.innerHTML='<div class="hist-empty">No barangay activity yet.<br>Check-ins and completions appear here.</div>';return;}
+  const pending=aHistory.filter(e=>!e.verified);
+  const verified=aHistory.filter(e=>e.verified);
+  let html=`<div class="sgrid sc2"><div class="scard"><div class="sv" style="color:var(--amber)">${pending.length}</div><div class="sl">Pending</div></div><div class="scard"><div class="sv" style="color:var(--teal)">${verified.length}</div><div class="sl">Verified</div></div></div>`;
+  if(pending.length){
+    html+='<div class="notif-section-hdr">Awaiting verification</div>';
+    pending.forEach(e=>{
+      const icon=e.type==='checkin'?'✅':'📍';
+      const label=e.type==='checkin'?'BSP Check-in':'Checkpoint Completion';
+      html+=`<div class="hist-item pending-verify"><div class="hist-row"><div style="flex:1;min-width:0"><div class="hist-type">${icon} ${label}</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${e.checkpoint} · ${e.location}</div><div class="hist-meta">${e.ts}</div></div>${e.type==='completion'?`<button class="hist-verify-btn" onclick="verifyFromNotif(${e.id})">Verify ✓</button>`:''}</div></div>`;
+    });
+  }
+  if(verified.length){
+    html+='<div class="notif-section-hdr">Verified</div>';
+    verified.forEach(e=>{
+      const icon=e.type==='checkin'?'✅':'📍';
+      const label=e.type==='checkin'?'BSP Check-in':'Checkpoint Completion';
+      html+=`<div class="hist-item verified"><div class="hist-row"><div style="flex:1;min-width:0"><div class="hist-type">${icon} ${label}</div><div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${e.checkpoint} · ${e.location}</div><div class="hist-meta">${e.ts}</div></div><span class="hist-verified-badge">Verified ✓</span></div></div>`;
+    });
+  }
+  body.innerHTML=html;
+}
+
+// ── Google Maps Geolocation ──
+function getLocation(){
+  const badge=document.getElementById('geo-badge');
+  const badgeTxt=document.getElementById('geo-badge-txt');
+  const coordEl=document.getElementById('geo-coords');
+  const brgyEl=document.getElementById('geo-brgy');
+  const timeEl=document.getElementById('geo-time');
+  const accEl=document.getElementById('geo-accuracy');
+  const accFill=document.getElementById('acc-fill');
+  const mapLbl=document.getElementById('geo-map-lbl');
+  const miniMap=document.getElementById('geo-mini-map');
+  const fallback=document.getElementById('geo-fallback');
+
+  if(navigator.geolocation){
+    if(badgeTxt){badgeTxt.textContent='Locating...';}
+    navigator.geolocation.getCurrentPosition(
+      function(pos){
+        geoLat=pos.coords.latitude.toFixed(6);
+        geoLng=pos.coords.longitude.toFixed(6);
+        const acc=Math.round(pos.coords.accuracy);
+        const accPct=Math.min(100,Math.round((50/acc)*100));
+        const now=new Date();
+        const ts=now.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' · '+now.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+        
+        // Update display elements
+        if(coordEl)coordEl.textContent=geoLat+'°N, '+geoLng+'°E';
+        if(timeEl)timeEl.textContent=ts;
+        if(accEl)accEl.textContent='±'+acc+'m';
+        if(accFill){accFill.style.width=accPct+'%';}
+        if(badgeTxt){badgeTxt.textContent='Verified';}
+        
+        // Determine barangay from coords (approximation for Cebu City)
+        const brgy=getBrgyFromCoords(parseFloat(geoLat),parseFloat(geoLng));
+        if(brgyEl)brgyEl.textContent=brgy;
+
+        // Update result timestamp
+        const rts=document.getElementById('result-ts');
+        if(rts)rts.textContent=ts;
+
+        // Inject Google Maps iframe
+        if(miniMap&&fallback){
+          fallback.style.display='none';
+          const existingIframe=miniMap.querySelector('iframe');
+          if(!existingIframe){
+            const iframe=document.createElement('iframe');
+            iframe.src=`https://www.google.com/maps/embed/v1/view?key=AIzaSyDemo&center=${geoLat},${geoLng}&zoom=16&maptype=satellite`;
+            // Fallback to static map visual since we don't have a real API key
+            iframe.style.cssText='width:100%;height:100%;border:none;border-radius:10px;';
+            iframe.onerror=()=>{showStaticMap(miniMap,fallback,geoLat,geoLng);}
+            miniMap.appendChild(iframe);
+          }
+          // Use static visual map instead (no API key needed)
+          showStaticMap(miniMap,fallback,geoLat,geoLng);
+        }
+        if(mapLbl)mapLbl.textContent='GPS: '+geoLat+', '+geoLng;
+        toast('📍 Location detected: '+brgy);
+      },
+      function(err){
+        // Use demo coordinates for Cebu City if geolocation fails
+        geoLat='10.315600';geoLng='123.888500';
+        const ts=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' · '+new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+        if(coordEl)coordEl.textContent='10.3156°N, 123.8885°E';
+        if(brgyEl)brgyEl.textContent='Punta Princesa, Cebu City';
+        if(timeEl)timeEl.textContent=ts;
+        if(accEl)accEl.textContent='±25m';
+        if(accFill)accFill.style.width='75%';
+        if(badgeTxt)badgeTxt.textContent='Demo GPS';
+        if(miniMap&&fallback)showStaticMap(miniMap,fallback,geoLat,geoLng);
+      }
+    );
+  } else {
+    // Demo mode
+    if(coordEl)coordEl.textContent='10.3157°N, 123.8854°E';
+    if(brgyEl)brgyEl.textContent='Punta Princesa, Cebu City';
+    if(timeEl)timeEl.textContent=new Date().toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' · '+new Date().toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+    if(accEl)accEl.textContent='±15m';
+    if(accFill)accFill.style.width='88%';
+    if(badgeTxt)badgeTxt.textContent='Verified';
+  }
+}
+
+function showStaticMap(container,fallback,lat,lng){
+  // Show a visual map representation since we're in a demo without real Google Maps API key
+  if(fallback)fallback.style.display='none';
+  const existingCanvas=container.querySelector('.static-map-vis');
+  if(existingCanvas)existingCanvas.remove();
+  const div=document.createElement('div');
+  div.className='static-map-vis';
+  div.style.cssText='position:absolute;inset:0;border-radius:10px;overflow:hidden;background:linear-gradient(135deg,#c8e6c9,#a5d6a7);';
+  div.innerHTML=`
+    <svg width="100%" height="100%" viewBox="0 0 268 80" style="position:absolute;inset:0;opacity:.5">
+      <path d="M0 40 Q30 20 60 45 Q90 65 130 35 Q160 20 200 50 Q230 65 268 40" stroke="#388e3c" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M0 55 Q40 45 80 60 Q120 70 160 50 Q200 35 268 55" stroke="#66bb6a" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+    </svg>
+    <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:3px">
+      <div style="width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)"></div>
+      <div style="background:rgba(255,255,255,.9);padding:2px 6px;border-radius:4px;font-size:9px;font-weight:600;color:var(--teal-dark);white-space:nowrap">📍 ${lat}°N, ${lng}°E</div>
+    </div>
+    <div style="position:absolute;bottom:4px;right:6px;font-size:8px;color:rgba(0,0,0,.5);background:rgba(255,255,255,.8);padding:1px 4px;border-radius:3px">© Google Maps</div>
+  `;
+  container.appendChild(div);
+}
+
+function getBrgyFromCoords(lat,lng){
+  // Approximate barangay detection for Cebu City
+  if(lat>10.35&&lng>123.9)return'Labangon, Cebu City';
+  if(lat>10.33&&lng<123.88)return'Guadalupe, Cebu City';
+  if(lat<10.30&&lng>123.88)return'Mambaling, Cebu City';
+  if(lat>10.32&&lng>123.88)return'Punta Princesa, Cebu City';
+  return'Cebu City';
+}
+
+// ── Map overlay ──
+function showMap(){document.getElementById('map-ov').classList.add('on');}
+function closeMap(){document.getElementById('map-ov').classList.remove('on');}
+
+// ── Camera ──
+function handlePhoto(input){
+  const f=input.files&&input.files[0];if(!f)return;
+  const p=document.getElementById('cam-prev');
+  const inner=document.getElementById('cam-inner');
+  const r=new FileReader();
+  r.onload=e=>{
+    p.src=e.target.result;p.style.display='block';
+    if(inner)inner.style.display='none';
+    toast('📸 Photo captured — GPS + watermark applied');
+    getLocation();
+  };
+  r.readAsDataURL(f);
+}
+function submitReport(){
+  document.getElementById('proc').classList.add('on');
+  setTimeout(()=>{document.getElementById('proc').classList.remove('on');go('s-c-result');},2400);
+}
+
+// ── Calendar ──
+function buildCalendar(){
+  const g=document.getElementById('cal-grid');if(!g)return;
+  const scheduled=[5,7,10,14,17,21];
+  const today=4;
+  const startCol=3; // April 2026 starts Wednesday
+  const days=30;
+  let html='';
+  for(let i=0;i<startCol;i++)html+=`<div class="cal-d other">${31-startCol+1+i}</div>`;
+  for(let d=1;d<=days;d++){
+    const cls=['cal-d',d===today?'today':'',scheduled.includes(d)&&d!==today?'has-ev':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" onclick="calClick(${d})">${d}</div>`;
+  }
+  g.innerHTML=html;
+}
+function calClick(d){
+  document.querySelectorAll('.cal-d').forEach(x=>x.classList.remove('sel'));
+  event.target.classList.add('sel');
+  const sched={5:'Apr 5: Checkpoint A — 7:00 AM (Mon routine)',7:'Apr 7: Checkpoint B — 8:00 AM (Wed routine)',10:'Apr 10: Checkpoint C — 7:30 AM (Fri routine)'};
+  toast(sched[d]||'Apr '+d+': No scheduled inspection');
+}
+
+// ── Dismiss notifications ──
+function dismissN(id){
+  const el=document.getElementById(id);if(!el)return;
+  el.style.transition='opacity .2s,transform .2s,max-height .25s,padding .25s,margin .25s';
+  el.style.opacity='0';el.style.transform='translateX(18px)';el.style.maxHeight=el.offsetHeight+'px';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.maxHeight='0';el.style.padding='0';el.style.margin='0';}));
+  setTimeout(()=>el.remove(),350);toast('Dismissed');
+}
+function markCNotifs(){['cn1','cn2','cn3','cn4','cn5'].forEach((id,i)=>setTimeout(()=>{const e=document.getElementById(id);if(e)dismissN(id);},i*60));setTimeout(()=>toast('All cleared'),400);}
+function markAllAdmin(){['an0','an1','an2','an3','an4'].forEach((id,i)=>setTimeout(()=>{const e=document.getElementById(id);if(e)dismissN(id);},i*60));setTimeout(()=>toast('All cleared'),400);}
+function markBrgyAlerts(){['bn1','bn2','bn3','bn4','bn5'].forEach((id,i)=>setTimeout(()=>{const e=document.getElementById(id);if(e)dismissN(id);},i*60));setTimeout(()=>toast('All cleared'),400);}
+
+// ── Citizen chat ──
+const cReplies=['Thanks for the update!','Is it safe nearby?','When will cleanup finish?','The waste looks worse.','Appreciate the response!'];
+let cRI=0;
+function cSend(){
+  const i=document.getElementById('c-chat-in'),t=i.value.trim();if(!t)return;
+  const b=document.getElementById('c-chat-bd');
+  const tm=new Date().getHours()+':'+String(new Date().getMinutes()).padStart(2,'0');
+  addBub(b,t,true,tm);i.value='';b.scrollTop=b.scrollHeight;
+  const ti=makeTyping();b.appendChild(ti);b.scrollTop=b.scrollHeight;
+  setTimeout(()=>ti.classList.add('on'),50);
+  setTimeout(()=>{ti.remove();addBub(b,cReplies[cRI%cReplies.length],false,'Admin · '+tm);cRI++;b.scrollTop=b.scrollHeight;},1400);
+}
+function cQR(el){document.getElementById('c-chat-in').value=el.textContent;cSend();}
+function quickCMsg(el){toast('Message sent: "'+el.textContent+'"');}
+
+// ── Admin chat ──
+const aData={
+  juan:{name:'Juan Macaraeg',ini:'JM',cls:'cat',online:true,msgs:[{o:false,t:'Is the chemical waste dangerous near Punta Princesa?',time:'9:41 AM'}]},
+  maria:{name:'Maria Santos',ini:'MS',cls:'caa',online:true,msgs:[{o:false,t:'The hazmat smell from Guadalupe is getting worse!',time:'8:55 AM'}]},
+  rico:{name:'Rico Tabañag',ini:'RT',cls:'cab',online:false,msgs:[{o:false,t:'Thank you for the fast response!',time:'Apr 3'}]},
+};
+const aReplies=['Hazmat team dispatched.','Please maintain 20m distance.','Your area is prioritized.','Cleanup scheduled Apr 5.','Thank you for reporting!'];
+let aRI=0;
+function openAdminChat(key){
+  const c=aData[key];
+  document.getElementById('a-chat-hdr').innerHTML=`<div class="bbtn" onclick="go('s-a-messages')"><svg viewBox="0 0 16 16" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round"><path d="M10 3L5 8l5 5"/></svg></div><div class="chat-av">${c.ini}</div><div style="flex:1"><div style="font-size:14px;font-weight:500">${c.name}</div><div style="font-size:11px;color:var(--text-muted)">${c.online?'<span class="odot"></span>Online':'Offline'}</div></div>`;
+  const b=document.getElementById('a-chat-bd');b.innerHTML='';
+  c.msgs.forEach(m=>addBub(b,m.t,m.o,m.time));
+  b.scrollTop=b.scrollHeight;go('s-a-chat');
+}
+function aSend(){
+  const i=document.getElementById('a-chat-in'),t=i.value.trim();if(!t)return;
+  const b=document.getElementById('a-chat-bd');
+  const tm=new Date().getHours()+':'+String(new Date().getMinutes()).padStart(2,'0');
+  addBub(b,t,true,tm);i.value='';b.scrollTop=b.scrollHeight;
+  const ti=makeTyping();b.appendChild(ti);b.scrollTop=b.scrollHeight;
+  setTimeout(()=>ti.classList.add('on'),50);
+  setTimeout(()=>{ti.remove();addBub(b,aReplies[aRI%aReplies.length],false,'Citizen · '+tm);aRI++;b.scrollTop=b.scrollHeight;},1400);
+}
+function aQR(el){document.getElementById('a-chat-in').value=el.textContent;aSend();}
+
+// ── Barangay chat ──
+function bSend(){
+  const i=document.getElementById('b-chat-in'),t=i.value.trim();if(!t)return;
+  const b=document.getElementById('b-chat-bd');
+  const tm=new Date().getHours()+':'+String(new Date().getMinutes()).padStart(2,'0');
+  const bub=document.createElement('div');
+  bub.style.cssText='align-self:flex-end;background:var(--brgy);color:#fff;border-radius:16px;border-bottom-right-radius:3px;padding:9px 12px;font-size:12px;line-height:1.5;max-width:80%;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s';
+  bub.textContent=t;b.appendChild(bub);
+  const td=document.createElement('div');td.className='btm r';td.textContent=tm;b.appendChild(td);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{bub.style.opacity='1';bub.style.transform='translateY(0)';}));
+  i.value='';b.scrollTop=b.scrollHeight;
+  setTimeout(()=>{addBub(b,'Noted! Thank you for the update.',false,'Admin · '+tm);b.scrollTop=b.scrollHeight;},1400);
+}
+function bQR(el){document.getElementById('b-chat-in').value=el.textContent;bSend();}
+function quickMsgB(el){toast('Sent: "'+el.textContent+'" to admin');}
+
+function addBub(body,text,isOut,t){
+  const b=document.createElement('div');b.className='bub '+(isOut?'bout':'bin');b.textContent=text;
+  b.style.opacity='0';b.style.transform='translateY(6px)';b.style.transition='opacity .2s,transform .2s';
+  body.appendChild(b);
+  const td=document.createElement('div');td.className='btm '+(isOut?'r':'l');td.textContent=t;body.appendChild(td);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{b.style.opacity='1';b.style.transform='translateY(0)';}));
+}
+function makeTyping(){const ti=document.createElement('div');ti.className='typind';ti.innerHTML='<div class="tyd"></div><div class="tyd"></div><div class="tyd"></div>';return ti;}
+
+// ── Misc ──
+function filterChip(el){el.closest('.frow').querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');toast('Filter: '+el.textContent);}
+const teams=['Select team','Team A — 6 members (Hazmat)','Team B — 4 members','Team C — 8 members (Specialist)'];
+let ti2=0;
+function cycleTeam(el){ti2=(ti2+1)%teams.length;el.childNodes[0].textContent=teams[ti2]+' ';el.classList.toggle('ph',ti2===0);if(ti2>0)toast(teams[ti2]+' selected');}
+function approveSched(){document.getElementById('sched-sovl').classList.add('on');}
+const cps=['Select checkpoint','A — Punta Princesa Bridge','B — Labangon Creek Junction','C — Mambaling Canal'];
+let cpIdx=0;
+function cycleCP(el){cpIdx=(cpIdx+1)%cps.length;el.childNodes[0].textContent=cps[cpIdx]+' ';el.classList.toggle('ph',cpIdx===0);}
+const sevs=['Select severity','Low — minimal waste','Moderate — visible buildup','High — urgent action','Critical — hazardous'];
+let si=0;
+function cycleSeverity(el){si=(si+1)%sevs.length;el.childNodes[0].textContent=sevs[si]+' ';el.classList.toggle('ph',si===0);}
+function toggleChipB(el){el.classList.toggle('on');}
+
+// Barangay cleanup progress
+function updateCleanupB(barId,statId,badgeId,btnId){
+  const bar=document.getElementById(barId),stat=document.getElementById(statId),badge=document.getElementById(badgeId),btn=document.getElementById(btnId);
+  if(btn.textContent==='Mark in progress'){
+    bar.style.width='50%';stat.textContent='50% complete';badge.textContent='In progress';badge.className='badge bg';btn.textContent='Mark complete';toast('Status: In progress');
+  }else{
+    bar.style.width='100%';bar.style.background='var(--teal)';stat.textContent='Completed';badge.textContent='Done';badge.className='badge bd';
+    btn.textContent='View report';btn.onclick=()=>toast('Cleanup report submitted');toast('Cleanup complete!');
+  }
+}
+
+// Check-in for barangay schedule
+function doCheckIn(id,name){
+  const btn=document.getElementById(id);
+  btn.textContent='Checked in ✓';btn.classList.add('done');
+  const tm=new Date().getHours()+':'+String(new Date().getMinutes()).padStart(2,'0');
+  toast('✅ Checked in: '+name+' · '+tm);
+}
+
+// ── Init ──
+buildCalendar();
+// Auto-detect location on load (demo mode)
+setTimeout(()=>{
+  const timeEl=document.getElementById('geo-time');
+  const coordEl=document.getElementById('geo-coords');
+  const brgyEl=document.getElementById('geo-brgy');
+  const accFill=document.getElementById('acc-fill');
+  const badgeTxt=document.getElementById('geo-badge-txt');
+  const now=new Date();
+  const ts=now.toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})+' · '+now.toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'});
+  if(timeEl)timeEl.textContent=ts;
+  if(coordEl)coordEl.textContent='10.3157°N, 123.8854°E';
+  if(brgyEl)brgyEl.textContent='Punta Princesa, Cebu City';
+  if(accFill)accFill.style.width='88%';
+  if(badgeTxt)badgeTxt.textContent='Verified';
+  const miniMap=document.getElementById('geo-mini-map');
+  const fallback=document.getElementById('geo-fallback');
+  if(miniMap&&fallback)showStaticMap(miniMap,fallback,'10.3157','123.8854');
+},800);
+</script>
+</body>
+</html>

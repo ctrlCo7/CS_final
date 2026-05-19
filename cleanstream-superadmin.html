@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CleanStream — Super Admin Dashboard</title>
+<style>
+  :root {
+    --teal: #1A9B8C;
+    --teal-dark: #12776B;
+    --teal-light: #E8F7F5;
+    --teal-mid: #C2EBE6;
+    --amber: #F59E0B;
+    --amber-dark: #D97706;
+    --amber-light: #FEF3C7;
+    --amber-text: #92400E;
+    --brgy: #D97706;
+    --brgy-light: #FEF3C7;
+    --brgy-dark: #92400E;
+    --red: #EF4444;
+    --red-light: #FEE2E2;
+    --red-dark: #991B1B;
+    --green: #10B981;
+    --green-light: #D1FAE5;
+    --green-dark: #065F46;
+    --blue: #3B82F6;
+    --blue-light: #DBEAFE;
+    --blue-dark: #1E40AF;
+    --purple: #8B5CF6;
+    --purple-light: #EDE9FE;
+    --sidebar-bg: #0F766E;
+    --sidebar-active: rgba(255,255,255,.15);
+    --sidebar-hover: rgba(255,255,255,.08);
+    --bg: #F0FAFA;
+    --white: #FFFFFF;
+    --border: #D1D5DB;
+    --border-light: #E5E7EB;
+    --text-primary: #111827;
+    --text-secondary: #374151;
+    --text-muted: #6B7280;
+    --text-hint: #9CA3AF;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.1);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,.12);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: var(--text-primary); display: flex; height: 100vh; overflow: hidden; }
+
+  /* ─── Sidebar ─── */
+  .sidebar {
+    width: 240px;
+    background: var(--sidebar-bg);
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .sidebar-logo {
+    padding: 20px 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+  .sidebar-logo .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .sidebar-logo .brand-icon {
+    width: 34px; height: 34px; background: rgba(255,255,255,.2); border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sidebar-logo .brand-name { font-size: 15px; font-weight: 700; color: #fff; }
+  .sidebar-logo .brand-sub { font-size: 10px; color: rgba(255,255,255,.6); font-weight: 400; margin-top: 1px; }
+  .sidebar-logo .role-badge {
+    display: inline-block; margin-top: 10px;
+    background: rgba(255,255,255,.18); color: rgba(255,255,255,.9);
+    font-size: 10px; font-weight: 600; padding: 3px 10px; border-radius: 20px;
+    letter-spacing: .06em;
+  }
+
+  .sidebar-section { padding: 10px 10px 4px; font-size: 9px; font-weight: 700; color: rgba(255,255,255,.4); letter-spacing: .1em; text-transform: uppercase; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; margin: 1px 8px; border-radius: 8px;
+    cursor: pointer; color: rgba(255,255,255,.8); font-size: 13px; font-weight: 500;
+    transition: background .15s;
+    position: relative;
+  }
+  .nav-item:hover { background: var(--sidebar-hover); }
+  .nav-item.active { background: var(--sidebar-active); color: #fff; }
+  .nav-item .nav-icon { width: 18px; flex-shrink: 0; opacity: .85; }
+  .nav-item .nav-badge {
+    margin-left: auto; font-size: 10px; font-weight: 700;
+    background: var(--amber); color: #fff;
+    padding: 1px 6px; border-radius: 10px; min-width: 20px; text-align: center;
+  }
+  .nav-item .nav-badge.red { background: var(--red); }
+  .nav-item .nav-badge.green { background: var(--green); }
+
+  .sidebar-footer {
+    margin-top: auto; padding: 12px 8px;
+    border-top: 1px solid rgba(255,255,255,.12);
+  }
+  .sidebar-user {
+    display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 8px; cursor: pointer;
+  }
+  .sidebar-user:hover { background: var(--sidebar-hover); }
+  .sidebar-avatar {
+    width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff;
+  }
+  .sidebar-user-info .name { font-size: 12px; font-weight: 600; color: #fff; }
+  .sidebar-user-info .role { font-size: 10px; color: rgba(255,255,255,.55); }
+
+  /* ─── Main content ─── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    background: var(--white); border-bottom: 1px solid var(--border-light);
+    padding: 0 24px; height: 58px; display: flex; align-items: center; gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-title { font-size: 17px; font-weight: 700; color: var(--text-primary); flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--text-muted); font-weight: 400; margin-left: 8px; }
+  .topbar-actions { display: flex; align-items: center; gap: 10px; }
+  .topbar-btn {
+    display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+    border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+  }
+  .topbar-btn.primary { background: var(--teal); color: #fff; }
+  .topbar-btn.primary:hover { background: var(--teal-dark); }
+  .topbar-btn.outline { background: var(--white); color: var(--text-secondary); border: 1px solid var(--border); }
+  .topbar-btn.outline:hover { background: var(--bg); }
+  .notif-btn {
+    width: 36px; height: 36px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border-light);
+    display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative;
+  }
+  .notif-dot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; background: var(--red); border-radius: 50%; border: 2px solid #fff; }
+
+  .content { flex: 1; overflow-y: auto; padding: 22px 24px; display: none; }
+  .content.active { display: block; }
+
+  /* ─── KPI Cards ─── */
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+  .kpi-card {
+    background: var(--white); border-radius: var(--radius); padding: 16px 18px;
+    border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+  .kpi-value { font-size: 28px; font-weight: 800; color: var(--text-primary); margin: 4px 0; }
+  .kpi-change { font-size: 11px; font-weight: 500; display: flex; align-items: center; gap: 4px; }
+  .kpi-change.up { color: var(--green-dark); }
+  .kpi-change.down { color: var(--red-dark); }
+  .kpi-change.neutral { color: var(--text-muted); }
+  .kpi-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
+  }
+
+  /* ─── Grid layouts ─── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+  .col-span-2 { grid-column: span 2; }
+
+  /* ─── Panel ─── */
+  .panel {
+    background: var(--white); border-radius: var(--radius); border: 1px solid var(--border-light);
+    box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-title { font-size: 13px; font-weight: 700; color: var(--text-primary); flex: 1; }
+  .panel-action {
+    font-size: 11px; font-weight: 600; color: var(--teal); cursor: pointer;
+    padding: 4px 10px; border-radius: 6px; border: 1px solid var(--teal-mid); background: var(--teal-light);
+  }
+  .panel-action:hover { background: var(--teal-mid); }
+  .panel-body { padding: 14px 18px; }
+
+  /* ─── Table ─── */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    text-align: left; font-size: 10px; font-weight: 700; color: var(--text-muted);
+    padding: 8px 12px; background: var(--bg); text-transform: uppercase; letter-spacing: .06em;
+    border-bottom: 1px solid var(--border-light);
+  }
+  .data-table td { padding: 10px 12px; font-size: 12px; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #FAFAFA; }
+  .data-table .avatar-cell { display: flex; align-items: center; gap: 9px; }
+  .data-table .mini-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .data-table .user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+  .data-table .user-email { font-size: 10px; color: var(--text-muted); }
+
+  /* ─── Badges ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px;
+  }
+  .badge.green { background: var(--green-light); color: var(--green-dark); }
+  .badge.amber { background: var(--amber-light); color: var(--amber-text); }
+  .badge.red { background: var(--red-light); color: var(--red-dark); }
+  .badge.blue { background: var(--blue-light); color: var(--blue-dark); }
+  .badge.teal { background: var(--teal-light); color: var(--teal-dark); }
+  .badge.purple { background: var(--purple-light); color: #5B21B6; }
+  .badge.gray { background: #F3F4F6; color: #4B5563; }
+  .badge.dot::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+  /* ─── Action buttons in table ─── */
+  .tbl-btn {
+    font-size: 10px; font-weight: 600; padding: 4px 10px; border-radius: 6px; border: none; cursor: pointer; transition: all .15s;
+  }
+  .tbl-btn.approve { background: var(--green-light); color: var(--green-dark); }
+  .tbl-btn.approve:hover { background: #A7F3D0; }
+  .tbl-btn.reject { background: var(--red-light); color: var(--red-dark); }
+  .tbl-btn.reject:hover { background: #FCA5A5; }
+  .tbl-btn.deactivate { background: #F3F4F6; color: #4B5563; }
+  .tbl-btn.deactivate:hover { background: #E5E7EB; }
+  .tbl-btn.view { background: var(--teal-light); color: var(--teal-dark); }
+  .tbl-btn.view:hover { background: var(--teal-mid); }
+  .tbl-btn.edit { background: var(--blue-light); color: var(--blue-dark); }
+  .tbl-btn.edit:hover { background: #BFDBFE; }
+  .btn-group { display: flex; gap: 4px; }
+
+  /* ─── Alert / notice ─── */
+  .alert {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 10px 14px; border-radius: var(--radius-sm); margin-bottom: 14px; font-size: 12px;
+  }
+  .alert.warning { background: var(--amber-light); color: var(--amber-text); border-left: 3px solid var(--amber); }
+  .alert.info { background: var(--teal-light); color: var(--teal-dark); border-left: 3px solid var(--teal); }
+  .alert.error { background: var(--red-light); color: var(--red-dark); border-left: 3px solid var(--red); }
+  .alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+  .alert strong { font-weight: 700; }
+
+  /* ─── Activity feed ─── */
+  .activity-list { display: flex; flex-direction: column; gap: 0; }
+  .activity-item {
+    display: flex; gap: 11px; padding: 10px 0; border-bottom: 1px solid var(--border-light);
+    align-items: flex-start;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot {
+    width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px;
+  }
+  .activity-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+  .activity-text strong { color: var(--text-primary); font-weight: 600; }
+  .activity-time { font-size: 10px; color: var(--text-hint); margin-top: 2px; }
+
+  /* ─── Progress bars ─── */
+  .progress-bar-wrap { height: 6px; background: var(--border-light); border-radius: 99px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; }
+
+  /* ─── Mini stat row ─── */
+  .stat-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-light); }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { font-size: 12px; color: var(--text-secondary); flex: 1; }
+  .stat-val { font-size: 12px; font-weight: 700; color: var(--text-primary); min-width: 36px; text-align: right; }
+
+  /* ─── Map placeholder ─── */
+  .map-placeholder {
+    background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 50%, #6EE7B7 100%);
+    border-radius: var(--radius-sm); height: 180px; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .map-placeholder .map-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,.3) 1px,transparent 1px), linear-gradient(90deg,rgba(255,255,255,.3) 1px,transparent 1px);
+    background-size: 30px 30px;
+  }
+  .map-placeholder .map-label { font-size: 12px; font-weight: 600; color: var(--green-dark); z-index: 1; }
+  .map-hotspot {
+    position: absolute; width: 14px; height: 14px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; z-index: 2;
+  }
+  .map-hotspot::after { content: ''; position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor; opacity: .4; }
+  .map-legend { display: flex; gap: 12px; margin-top: 8px; font-size: 10px; color: var(--text-muted); }
+  .map-legend-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+  /* ─── Form elements ─── */
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 11px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+  .form-input, .form-select {
+    width: 100%; padding: 8px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    font-size: 12px; color: var(--text-primary); background: var(--white); outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(26,155,140,.15); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* ─── Toggle ─── */
+  .toggle-switch { position: relative; width: 36px; height: 20px; flex-shrink: 0; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; cursor: pointer; inset: 0; background: #D1D5DB; border-radius: 20px;
+    transition: .2s;
+  }
+  .toggle-slider:before { content: ''; position: absolute; width: 14px; height: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+  input:checked + .toggle-slider { background: var(--teal); }
+  input:checked + .toggle-slider:before { transform: translateX(16px); }
+
+  /* ─── Charts ─── */
+  .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
+  .bar-chart-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar-chart-bar { width: 100%; border-radius: 4px 4px 0 0; background: var(--teal-mid); transition: background .15s; }
+  .bar-chart-bar:hover { background: var(--teal); }
+  .bar-chart-bar.highlight { background: var(--teal); }
+  .bar-chart-label { font-size: 9px; color: var(--text-hint); }
+  .bar-chart-value { font-size: 9px; font-weight: 600; color: var(--text-muted); }
+
+  /* ─── Section heading ─── */
+  .section-heading { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+
+  /* ─── Donut placeholder ─── */
+  .donut-wrap { display: flex; align-items: center; gap: 18px; }
+  .donut-svg { flex-shrink: 0; }
+  .donut-legend { display: flex; flex-direction: column; gap: 6px; }
+  .donut-legend-item { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--text-secondary); }
+  .donut-legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .donut-legend-pct { font-weight: 700; color: var(--text-primary); margin-left: auto; }
+
+  /* ─── Tabs ─── */
+  .tab-bar { display: flex; gap: 2px; background: var(--bg); border-radius: 8px; padding: 3px; margin-bottom: 14px; }
+  .tab-item { flex: 1; text-align: center; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--text-muted); cursor: pointer; transition: all .15s; }
+  .tab-item.active { background: var(--white); color: var(--teal-dark); font-weight: 700; box-shadow: var(--shadow-sm); }
+
+  /* ─── Scrollbar ─── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+  /* ─── Status indicators ─── */
+  .status-indicator { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .status-dot.online { background: var(--green); box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+  .status-dot.offline { background: var(--text-hint); }
+  .status-dot.warning { background: var(--amber); box-shadow: 0 0 0 3px rgba(245,158,11,.2); }
+
+  /* ─── Pending approval highlight ─── */
+  .pending-row td { background: #FFFBEB !important; }
+
+  /* ─── System health ─── */
+  .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .health-item { background: var(--bg); border-radius: var(--radius-sm); padding: 10px 12px; border: 1px solid var(--border-light); }
+  .health-name { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .health-pct { font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+  /* ─── Modal ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100;
+    display: flex; align-items: center; justify-content: center; display: none;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: var(--white); border-radius: var(--radius); width: 440px; max-width: 95vw;
+    box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 8px; }
+  .modal-title { font-size: 14px; font-weight: 700; flex: 1; }
+  .modal-close { width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border-light); background: var(--bg); cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .modal-body { padding: 18px 20px; }
+  .modal-footer { padding: 12px 20px; border-top: 1px solid var(--border-light); display: flex; justify-content: flex-end; gap: 8px; }
+  .modal-btn { padding: 8px 18px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; border: none; cursor: pointer; }
+  .modal-btn.primary { background: var(--teal); color: #fff; }
+  .modal-btn.cancel { background: var(--bg); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 1200px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 900px) { .sidebar { width: 200px; } }
+</style>
+</head>
+<body>
+
+<!-- ─── Sidebar ─── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6l4 4 4-4 4 4 4-4"/><path d="M3 12l4 4 4-4 4 4 4-4"/><path d="M3 18l4 4 4-4 4 4 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">CleanStream</div>
+        <div class="brand-sub">Cebu City Waterway Monitor</div>
+      </div>
+    </div>
+    <div class="role-badge">SUPER ADMIN</div>
+  </div>
+
+  <div class="sidebar-section">Overview</div>
+  <div class="nav-item active" onclick="showSection('dashboard')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    Dashboard
+  </div>
+  <div class="nav-item" onclick="showSection('analytics')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    Analytics
+  </div>
+  <div class="nav-item" onclick="showSection('reports')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+    All Reports
+    <span class="nav-badge">24</span>
+  </div>
+
+  <div class="sidebar-section">Management</div>
+  <div class="nav-item" onclick="showSection('users')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    User Management
+    <span class="nav-badge red">7</span>
+  </div>
+  <div class="nav-item" onclick="showSection('barangays')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Barangay Units
+  </div>
+  <div class="nav-item" onclick="showSection('checkpoints')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    Checkpoints
+  </div>
+
+  <div class="sidebar-section">System</div>
+  <div class="nav-item" onclick="showSection('settings')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    System Settings
+  </div>
+  <div class="nav-item" onclick="showSection('audit')">
+    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+    Audit Logs
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">JD</div>
+      <div class="sidebar-user-info">
+        <div class="name">Juan Dela Cruz</div>
+        <div class="role">Super Admin · CENRO</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ─── Main Area ─── -->
+<div class="main">
+
+  <!-- Topbar -->
+  <div class="topbar" id="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard <span class="topbar-sub">— Overview</span></div>
+    <div class="topbar-actions">
+      <div class="notif-btn" onclick="openModal('modal-notif')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <button class="topbar-btn outline" onclick="openModal('modal-export')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export
+      </button>
+      <button class="topbar-btn primary" onclick="openModal('modal-newuser')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+        Add User
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: DASHBOARD
+  ══════════════════════════════════════ -->
+  <div class="content active" id="section-dashboard">
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--teal-light)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="kpi-label">Total Reports (This Month)</div>
+        <div class="kpi-value">1,247</div>
+        <div class="kpi-change up">▲ 18.4% vs last month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--blue-light)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2.2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <div class="kpi-label">Registered Users</div>
+        <div class="kpi-value">3,891</div>
+        <div class="kpi-change up">▲ 312 new this month</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--amber-light)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <div class="kpi-label">Cleanup Actions Resolved</div>
+        <div class="kpi-value">984</div>
+        <div class="kpi-change up">▲ 79% resolution rate</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:var(--red-light)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </div>
+        <div class="kpi-label">Critical / Unresolved</div>
+        <div class="kpi-value">58</div>
+        <div class="kpi-change down">▼ Needs attention</div>
+      </div>
+    </div>
+
+    <div class="two-col" style="grid-template-columns:2fr 1fr">
+
+      <!-- Reports trend chart -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <div class="panel-title">Waste Reports — Monthly Trend</div>
+          <div class="tab-bar" style="width:auto;margin:0">
+            <div class="tab-item active" style="font-size:10px;padding:4px 10px">Monthly</div>
+            <div class="tab-item" style="font-size:10px;padding:4px 10px">Weekly</div>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div style="display:flex;align-items:flex-end;gap:6px;height:120px;padding:0 4px">
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:45%"></div><div class="bar-chart-label">Nov</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:55%"></div><div class="bar-chart-label">Dec</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:38%"></div><div class="bar-chart-label">Jan</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:62%"></div><div class="bar-chart-label">Feb</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:70%"></div><div class="bar-chart-label">Mar</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar highlight" style="height:88%"></div><div class="bar-chart-label">Apr</div></div>
+            <div class="bar-chart-col"><div class="bar-chart-bar" style="height:76%"></div><div class="bar-chart-label">May</div></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:10px;color:var(--text-muted)">
+            <span>Avg. 1,081/month</span>
+            <span>Peak: April 2026 — 1,247 reports</span>
+            <span>YTD: 7,569</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Waste type breakdown -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Waste Type Breakdown</div>
+        </div>
+        <div class="panel-body">
+          <div class="donut-wrap">
+            <svg class="donut-svg" width="80" height="80" viewBox="0 0 80 80">
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#E5E7EB" stroke-width="14"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#378ADD" stroke-width="14" stroke-dasharray="113 75" stroke-dashoffset="0" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--green)" stroke-width="14" stroke-dasharray="21 167" stroke-dashoffset="-113" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--red)" stroke-width="14" stroke-dasharray="14 174" stroke-dashoffset="-134" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="#9CA3AF" stroke-width="14" stroke-dasharray="6 182" stroke-dashoffset="-148" transform="rotate(-90 40 40)"/>
+              <circle cx="40" cy="40" r="30" fill="none" stroke="var(--amber)" stroke-width="14" stroke-dasharray="3 185" stroke-dashoffset="-154" transform="rotate(-90 40 40)"/>
+              <text x="40" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text-primary)">5 Types</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#378ADD"></div>Plastic<span class="donut-legend-pct">60%</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--green)"></div>Organic<span class="donut-legend-pct">19%</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--red)"></div>Hazardous<span class="donut-legend-pct">11%</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:#9CA3AF"></div>Metal<span class="donut-legend-pct">7%</span></div>
+              <div class="donut-legend-item"><div class="donut-legend-dot" style="background:var(--amber)"></div>Electronic<span class="donut-legend-pct">3%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col" style="grid-template-columns:1fr 1fr">
+
+      <!-- Pending approvals -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <div class="panel-title">Pending Approvals</div>
+          <span class="badge amber">7 pending</span>
+        </div>
+        <div class="panel-body" style="padding:0">
+          <table class="data-table">
+            <thead><tr><th>User</th><th>Role</th><th>Registered</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr class="pending-row">
+                <td><div class="avatar-cell"><div class="mini-avatar" style="background:#3B82F6">MR</div><div><div class="user-name">Maria Reyes</div><div class="user-email">maria@gmail.com</div></div></div></td>
+                <td><span class="badge teal">Citizen</span></td>
+                <td style="color:var(--text-muted)">May 16</td>
+                <td><div class="btn-group"><button class="tbl-btn approve">Approve</button><button class="tbl-btn reject">Reject</button></div></td>
+              </tr>
+              <tr class="pending-row">
+                <td><div class="avatar-cell"><div class="mini-avatar" style="background:#D97706">RL</div><div><div class="user-name">Roberto Lim</div><div class="user-email">r.lim@brgy.ph</div></div></div></td>
+                <td><span class="badge amber">Barangay</span></td>
+                <td style="color:var(--text-muted)">May 15</td>
+                <td><div class="btn-group"><button class="tbl-btn approve">Approve</button><button class="tbl-btn reject">Reject</button></div></td>
+              </tr>
+              <tr class="pending-row">
+                <td><div class="avatar-cell"><div class="mini-avatar" style="background:#8B5CF6">SA</div><div><div class="user-name">Susan Añonuevo</div><div class="user-email">s.anonuevo@cenro.gov</div></div></div></td>
+                <td><span class="badge purple">Admin</span></td>
+                <td style="color:var(--text-muted)">May 14</td>
+                <td><div class="btn-group"><button class="tbl-btn approve">Approve</button><button class="tbl-btn reject">Reject</button></div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:10px 14px;text-align:center;font-size:11px;color:var(--teal);font-weight:600;cursor:pointer">View all 7 pending →</div>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="panel">
+        <div class="panel-header">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="2.2" stroke-linecap="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          <div class="panel-title">Recent Activity</div>
+          <div class="panel-action" onclick="showSection('audit')">See logs</div>
+        </div>
+        <div class="panel-body" style="padding:6px 18px">
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--green-light)">🗑️</div>
+              <div><div class="activity-text"><strong>BSP Labangon</strong> completed inspection at Checkpoint B</div><div class="activity-time">2 min ago · Labangon Creek</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--blue-light)">📸</div>
+              <div><div class="activity-text"><strong>Citizen</strong> submitted critical report — 3.4 m³ plastic, Punta Princesa</div><div class="activity-time">14 min ago · Severity: High</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--amber-light)">🔔</div>
+              <div><div class="activity-text"><strong>BSP Mambaling</strong> missed scheduled patrol at 7:30 AM</div><div class="activity-time">1 hr ago · Checkpoint C</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--teal-light)">✅</div>
+              <div><div class="activity-text">CENRO <strong>Admin</strong> resolved 8 pending reports in Bulacao area</div><div class="activity-time">2 hr ago</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot" style="background:var(--red-light)">⚠️</div>
+              <div><div class="activity-text">CNN model flagged <strong>hazardous waste</strong> at Mahiga Creek Junction</div><div class="activity-time">3 hr ago · Auto-escalated</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Map + System health row -->
+    <div class="two-col" style="grid-template-columns:1.5fr 1fr">
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Active Incident Map — Cebu City</div>
+          <span class="badge green dot">Live</span>
+        </div>
+        <div class="panel-body">
+          <div class="map-placeholder">
+            <div class="map-grid"></div>
+            <div class="map-hotspot" style="top:35%;left:30%;color:var(--red);background:var(--red-light)">🔴</div>
+            <div class="map-hotspot" style="top:55%;left:55%;color:var(--amber);background:var(--amber-light)">🟡</div>
+            <div class="map-hotspot" style="top:25%;left:62%;color:var(--red);background:var(--red-light)">🔴</div>
+            <div class="map-hotspot" style="top:68%;left:38%;color:var(--green);background:var(--green-light)">🟢</div>
+            <div class="map-hotspot" style="top:45%;left:72%;color:var(--amber);background:var(--amber-light)">🟡</div>
+            <div style="position:absolute;bottom:8px;left:10px;font-size:10px;font-weight:600;background:rgba(255,255,255,.9);color:var(--green-dark);padding:3px 10px;border-radius:8px">Cebu City Waterways</div>
+            <div style="position:absolute;top:8px;right:10px;font-size:9px;font-weight:500;background:rgba(255,255,255,.9);color:var(--teal-dark);padding:2px 8px;border-radius:8px">Real-time · GPS</div>
+          </div>
+          <div class="map-legend" style="margin-top:10px">
+            <span><span class="map-legend-dot" style="background:var(--red)"></span>Critical (12)</span>
+            <span><span class="map-legend-dot" style="background:var(--amber)"></span>Moderate (28)</span>
+            <span><span class="map-legend-dot" style="background:var(--green)"></span>Resolved (46)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">System Health</div>
+          <span class="status-indicator"><div class="status-dot online"></div><span style="font-size:11px;color:var(--green-dark)">All systems nominal</span></span>
+        </div>
+        <div class="panel-body">
+          <div class="health-grid">
+            <div class="health-item">
+              <div class="health-name">CNN Model <span class="badge green" style="font-size:9px;padding:1px 5px">v2.4</span></div>
+              <div class="health-pct" style="color:var(--green)">● 99.8%</div>
+              <div class="progress-bar-wrap" style="margin-top:6px"><div class="progress-bar-fill" style="width:99.8%;background:var(--green)"></div></div>
+            </div>
+            <div class="health-item">
+              <div class="health-name">GPS Services</div>
+              <div class="health-pct" style="color:var(--green)">● 99.2%</div>
+              <div class="progress-bar-wrap" style="margin-top:6px"><div class="progress-bar-fill" style="width:99.2%;background:var(--green)"></div></div>
+            </div>
+            <div class="health-item">
+              <div class="health-name">Notification Push</div>
+              <div class="health-pct" style="color:var(--amber)">● 97.1%</div>
+              <div class="progress-bar-wrap" style="margin-top:6px"><div class="progress-bar-fill" style="width:97.1%;background:var(--amber)"></div></div>
+            </div>
+            <div class="health-item">
+              <div class="health-name">Report Sync</div>
+              <div class="health-pct" style="color:var(--green)">● 100%</div>
+              <div class="progress-bar-wrap" style="margin-top:6px"><div class="progress-bar-fill" style="width:100%;background:var(--green)"></div></div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div class="stat-row"><span class="stat-label">Active app sessions</span><span class="stat-val">284</span></div>
+            <div class="stat-row"><span class="stat-label">API response avg.</span><span class="stat-val">182ms</span></div>
+            <div class="stat-row"><span class="stat-label">Storage used</span><span class="stat-val">63%</span></div>
+            <div class="stat-row"><span class="stat-label">Last model sync</span><span class="stat-val">4h ago</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end dashboard -->
+
+  <!-- ══════════════════════════════════════
+       SECTION: USER MANAGEMENT
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-users">
+    <div class="alert warning">
+      <div class="alert-icon">⚠️</div>
+      <div><strong>7 users awaiting approval.</strong> Newly registered Barangay Personnel and Admin accounts require manual review before activation.</div>
+    </div>
+
+    <div class="tab-bar" style="max-width:440px">
+      <div class="tab-item active" onclick="switchUserTab('all',this)">All Users</div>
+      <div class="tab-item" onclick="switchUserTab('pending',this)">Pending <span style="background:var(--amber);color:#fff;font-size:9px;padding:1px 6px;border-radius:10px;margin-left:4px">7</span></div>
+      <div class="tab-item" onclick="switchUserTab('active',this)">Active</div>
+      <div class="tab-item" onclick="switchUserTab('inactive',this)">Inactive</div>
+    </div>
+
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-header">
+        <div class="panel-title">User Accounts</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-input" style="width:200px;padding:6px 10px" placeholder="Search users..." />
+          <select class="form-select" style="width:140px;padding:6px 10px">
+            <option>All Roles</option>
+            <option>Citizen</option>
+            <option>Admin / CENRO</option>
+            <option>Barangay Personnel</option>
+          </select>
+          <button class="topbar-btn primary" onclick="openModal('modal-newuser')">+ Add User</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="padding-left:16px">User</th>
+              <th>Role</th>
+              <th>Barangay</th>
+              <th>Reports</th>
+              <th>Joined</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="pending-row">
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#3B82F6">MR</div><div><div class="user-name">Maria Reyes</div><div class="user-email">maria@gmail.com</div></div></div></td>
+              <td><span class="badge teal">Citizen</span></td>
+              <td>Punta Princesa</td>
+              <td>—</td>
+              <td>May 16, 2026</td>
+              <td><span class="badge amber dot">Pending</span></td>
+              <td><div class="btn-group"><button class="tbl-btn approve">Approve</button><button class="tbl-btn reject">Reject</button><button class="tbl-btn view">View</button></div></td>
+            </tr>
+            <tr class="pending-row">
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#D97706">RL</div><div><div class="user-name">Roberto Lim</div><div class="user-email">r.lim@brgy.ph</div></div></div></td>
+              <td><span class="badge amber">Barangay</span></td>
+              <td>Labangon</td>
+              <td>—</td>
+              <td>May 15, 2026</td>
+              <td><span class="badge amber dot">Pending</span></td>
+              <td><div class="btn-group"><button class="tbl-btn approve">Approve</button><button class="tbl-btn reject">Reject</button><button class="tbl-btn view">View</button></div></td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#10B981">AL</div><div><div class="user-name">Ana Lozada</div><div class="user-email">ana.lozada@cenro.gov</div></div></div></td>
+              <td><span class="badge purple">Admin</span></td>
+              <td>CENRO Central</td>
+              <td>—</td>
+              <td>Jan 12, 2026</td>
+              <td><span class="badge green dot">Active</span></td>
+              <td><div class="btn-group"><button class="tbl-btn edit">Edit</button><button class="tbl-btn deactivate">Deactivate</button></div></td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#8B5CF6">BC</div><div><div class="user-name">Benito Cruz</div><div class="user-email">bcruz@gmail.com</div></div></div></td>
+              <td><span class="badge teal">Citizen</span></td>
+              <td>Mambaling</td>
+              <td>47</td>
+              <td>Oct 5, 2025</td>
+              <td><span class="badge green dot">Active</span></td>
+              <td><div class="btn-group"><button class="tbl-btn edit">Edit</button><button class="tbl-btn deactivate">Deactivate</button></div></td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#EF4444">JM</div><div><div class="user-name">Jose Mamaril</div><div class="user-email">j.mamaril@brgy.ph</div></div></div></td>
+              <td><span class="badge amber">Barangay</span></td>
+              <td>Punta Princesa</td>
+              <td>102</td>
+              <td>Aug 3, 2025</td>
+              <td><span class="badge red dot">Inactive</span></td>
+              <td><div class="btn-group"><button class="tbl-btn approve" style="background:var(--teal-light);color:var(--teal-dark)">Reactivate</button><button class="tbl-btn view">View</button></div></td>
+            </tr>
+            <tr>
+              <td style="padding-left:16px"><div class="avatar-cell"><div class="mini-avatar" style="background:#F59E0B">LG</div><div><div class="user-name">Luz Gonzales</div><div class="user-email">luz.gonzales@gmail.com</div></div></div></td>
+              <td><span class="badge teal">Citizen</span></td>
+              <td>Labangon</td>
+              <td>23</td>
+              <td>Mar 20, 2026</td>
+              <td><span class="badge green dot">Active</span></td>
+              <td><div class="btn-group"><button class="tbl-btn edit">Edit</button><button class="tbl-btn deactivate">Deactivate</button></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light)">
+        <span style="font-size:11px;color:var(--text-muted)">Showing 6 of 3,891 users</span>
+        <div style="display:flex;gap:4px">
+          <button class="tbl-btn deactivate">← Prev</button>
+          <button class="tbl-btn approve" style="background:var(--teal-light);color:var(--teal-dark)">1</button>
+          <button class="tbl-btn deactivate">2</button>
+          <button class="tbl-btn deactivate">3</button>
+          <button class="tbl-btn deactivate">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: BARANGAY UNITS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-barangays">
+    <div class="three-col">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🏘️ Punta Princesa BSP</div><span class="badge green dot">Active</span></div>
+        <div class="panel-body">
+          <div class="stat-row"><span class="stat-label">Personnel</span><span class="stat-val">4</span></div>
+          <div class="stat-row"><span class="stat-label">Checkpoints</span><span class="stat-val">2</span></div>
+          <div class="stat-row"><span class="stat-label">Reports this month</span><span class="stat-val">184</span></div>
+          <div class="stat-row"><span class="stat-label">Inspections completed</span><span class="stat-val">16 / 20</span></div>
+          <div class="stat-row"><span class="stat-label">Missed patrols</span><span class="stat-val" style="color:var(--amber)">4</span></div>
+          <div style="margin-top:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Compliance rate</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:var(--amber)"></div></div>
+            <div style="font-size:10px;font-weight:600;color:var(--amber-text);margin-top:3px">80%</div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px">
+            <button class="tbl-btn view" style="flex:1">View Details</button>
+            <button class="tbl-btn edit" style="flex:1">Edit Schedule</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🏘️ Labangon BSP</div><span class="badge green dot">Active</span></div>
+        <div class="panel-body">
+          <div class="stat-row"><span class="stat-label">Personnel</span><span class="stat-val">3</span></div>
+          <div class="stat-row"><span class="stat-label">Checkpoints</span><span class="stat-val">1</span></div>
+          <div class="stat-row"><span class="stat-label">Reports this month</span><span class="stat-val">97</span></div>
+          <div class="stat-row"><span class="stat-label">Inspections completed</span><span class="stat-val">19 / 20</span></div>
+          <div class="stat-row"><span class="stat-label">Missed patrols</span><span class="stat-val" style="color:var(--green)">1</span></div>
+          <div style="margin-top:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Compliance rate</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:95%;background:var(--green)"></div></div>
+            <div style="font-size:10px;font-weight:600;color:var(--green-dark);margin-top:3px">95%</div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px">
+            <button class="tbl-btn view" style="flex:1">View Details</button>
+            <button class="tbl-btn edit" style="flex:1">Edit Schedule</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">🏘️ Mambaling BSP</div><span class="badge amber dot">Warning</span></div>
+        <div class="panel-body">
+          <div class="stat-row"><span class="stat-label">Personnel</span><span class="stat-val">5</span></div>
+          <div class="stat-row"><span class="stat-label">Checkpoints</span><span class="stat-val">2</span></div>
+          <div class="stat-row"><span class="stat-label">Reports this month</span><span class="stat-val">211</span></div>
+          <div class="stat-row"><span class="stat-label">Inspections completed</span><span class="stat-val">13 / 20</span></div>
+          <div class="stat-row"><span class="stat-label">Missed patrols</span><span class="stat-val" style="color:var(--red)">7</span></div>
+          <div style="margin-top:10px">
+            <div style="font-size:10px;color:var(--text-muted);margin-bottom:4px">Compliance rate</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:65%;background:var(--red)"></div></div>
+            <div style="font-size:10px;font-weight:600;color:var(--red-dark);margin-top:3px">65%</div>
+          </div>
+          <div style="margin-top:10px;display:flex;gap:6px">
+            <button class="tbl-btn view" style="flex:1">View Details</button>
+            <button class="tbl-btn edit" style="flex:1">Edit Schedule</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">All Barangay Service Points</div>
+        <button class="topbar-btn primary" style="padding:6px 14px;font-size:11px" onclick="openModal('modal-newbrgy')">+ Add Barangay Unit</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="padding-left:16px">Barangay</th><th>Personnel</th><th>Checkpoints</th><th>Compliance</th><th>Last Active</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td style="padding-left:16px;font-weight:600;color:var(--text-primary)">Punta Princesa</td><td>4</td><td>2</td><td><span style="color:var(--amber-text);font-weight:600">80%</span></td><td>Today, 7:12 AM</td><td><span class="badge green dot">Active</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600;color:var(--text-primary)">Labangon</td><td>3</td><td>1</td><td><span style="color:var(--green-dark);font-weight:600">95%</span></td><td>Today, 8:04 AM</td><td><span class="badge green dot">Active</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600;color:var(--text-primary)">Mambaling</td><td>5</td><td>2</td><td><span style="color:var(--red-dark);font-weight:600">65%</span></td><td>Yesterday</td><td><span class="badge amber dot">Warning</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600;color:var(--text-primary)">Bulacao</td><td>3</td><td>1</td><td><span style="color:var(--green-dark);font-weight:600">90%</span></td><td>Today, 7:45 AM</td><td><span class="badge green dot">Active</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600;color:var(--text-primary)">Mahiga</td><td>2</td><td>1</td><td><span style="color:var(--red-dark);font-weight:600">50%</span></td><td>3 days ago</td><td><span class="badge red dot">Inactive</span></td><td><div class="btn-group"><button class="tbl-btn approve" style="background:var(--teal-light);color:var(--teal-dark)">Reactivate</button><button class="tbl-btn view">View</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: ALL REPORTS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-reports">
+    <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--teal-light)"><span style="font-size:16px">📋</span></div><div class="kpi-label">Total Reports</div><div class="kpi-value">1,247</div><div class="kpi-change neutral">All time: 7,569</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--red-light)"><span style="font-size:16px">🚨</span></div><div class="kpi-label">Critical / High</div><div class="kpi-value">58</div><div class="kpi-change down">Unresolved</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--amber-light)"><span style="font-size:16px">⏳</span></div><div class="kpi-label">In Progress</div><div class="kpi-value">205</div><div class="kpi-change neutral">Assigned</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--green-light)"><span style="font-size:16px">✅</span></div><div class="kpi-label">Resolved</div><div class="kpi-value">984</div><div class="kpi-change up">79% rate</div></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Waste Reports</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input class="form-input" style="width:200px;padding:6px 10px" placeholder="Search reports..." />
+          <select class="form-select" style="width:130px;padding:6px 10px"><option>All Status</option><option>Critical</option><option>In Progress</option><option>Resolved</option></select>
+          <select class="form-select" style="width:130px;padding:6px 10px"><option>All Barangays</option><option>Punta Princesa</option><option>Labangon</option><option>Mambaling</option></select>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="padding-left:16px">Report ID</th><th>Location</th><th>Waste Types</th><th>Volume</th><th>Severity</th><th>Reported</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px;color:var(--text-muted)">#RPT-2026-1247</td><td>Punta Princesa Bridge<div style="font-size:10px;color:var(--text-hint)">10.3157°N, 123.8854°E</div></td><td><span class="badge blue">Plastic</span> <span class="badge red">Hazardous</span></td><td style="font-weight:600">3.4 m³</td><td><span class="badge red">Critical</span></td><td>Today, 9:12 AM</td><td><span class="badge amber dot">Assigned</span></td><td><button class="tbl-btn view">View</button></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px;color:var(--text-muted)">#RPT-2026-1246</td><td>Labangon Creek Junction<div style="font-size:10px;color:var(--text-hint)">10.3165°N, 123.8803°E</div></td><td><span class="badge blue">Plastic</span> <span class="badge teal">Organic</span></td><td style="font-weight:600">1.2 m³</td><td><span class="badge amber">Moderate</span></td><td>Today, 7:30 AM</td><td><span class="badge green dot">Resolved</span></td><td><button class="tbl-btn view">View</button></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px;color:var(--text-muted)">#RPT-2026-1245</td><td>Mambaling Canal<div style="font-size:10px;color:var(--text-hint)">10.3098°N, 123.8876°E</div></td><td><span class="badge teal">Organic</span> <span class="badge gray">Metal</span></td><td style="font-weight:600">0.8 m³</td><td><span class="badge teal">Low</span></td><td>Yesterday, 4:45 PM</td><td><span class="badge green dot">Resolved</span></td><td><button class="tbl-btn view">View</button></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px;color:var(--text-muted)">#RPT-2026-1244</td><td>Mahiga Creek Junction<div style="font-size:10px;color:var(--text-hint)">10.3211°N, 123.8802°E</div></td><td><span class="badge red">Hazardous</span></td><td style="font-weight:600">0.5 m³</td><td><span class="badge red">Critical</span></td><td>Yesterday, 2:10 PM</td><td><span class="badge red dot">Unresolved</span></td><td><button class="tbl-btn view">View</button></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px;color:var(--text-muted)">#RPT-2026-1243</td><td>Bulacao River Mouth<div style="font-size:10px;color:var(--text-hint)">10.2989°N, 123.8811°E</div></td><td><span class="badge blue">Plastic</span> <span class="badge purple">Electronic</span></td><td style="font-weight:600">2.1 m³</td><td><span class="badge amber">Moderate</span></td><td>May 15, 10:22 AM</td><td><span class="badge amber dot">In Progress</span></td><td><button class="tbl-btn view">View</button></td></tr>
+        </tbody>
+      </table>
+      <div style="padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border-light)">
+        <span style="font-size:11px;color:var(--text-muted)">Showing 5 of 1,247 reports</span>
+        <div style="display:flex;gap:4px">
+          <button class="tbl-btn deactivate">← Prev</button>
+          <button class="tbl-btn approve" style="background:var(--teal-light);color:var(--teal-dark)">1</button>
+          <button class="tbl-btn deactivate">2</button>
+          <button class="tbl-btn deactivate">…</button>
+          <button class="tbl-btn deactivate">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: CHECKPOINTS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-checkpoints">
+    <div class="panel" style="margin-bottom:16px">
+      <div class="panel-header">
+        <div class="panel-title">Monitoring Checkpoints</div>
+        <button class="topbar-btn primary" style="padding:6px 14px;font-size:11px" onclick="openModal('modal-newcp')">+ Add Checkpoint</button>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="padding-left:16px">Checkpoint</th><th>Location</th><th>Assigned BSP</th><th>Schedule</th><th>Last Inspection</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          <tr><td style="padding-left:16px;font-weight:600">Checkpoint A</td><td>Punta Princesa Bridge<div style="font-size:10px;color:var(--text-hint)">10.3157°N, 123.8854°E</div></td><td>Punta Princesa BSP</td><td>MON, THU · 7:00 AM</td><td>Today, 7:12 AM</td><td><span class="badge green dot">Active</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600">Checkpoint B</td><td>Labangon Creek Junction<div style="font-size:10px;color:var(--text-hint)">10.3165°N, 123.8803°E</div></td><td>Labangon BSP</td><td>WED · 8:00 AM</td><td>Today, 8:04 AM</td><td><span class="badge green dot">Active</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600">Checkpoint C</td><td>Mambaling Canal<div style="font-size:10px;color:var(--text-hint)">10.3098°N, 123.8876°E</div></td><td>Mambaling BSP</td><td>FRI · 7:30 AM</td><td>Yesterday, 7:38 AM</td><td><span class="badge amber dot">Missed today</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+          <tr><td style="padding-left:16px;font-weight:600">Checkpoint D</td><td>Mahiga Creek Junction<div style="font-size:10px;color:var(--text-hint)">10.3211°N, 123.8802°E</div></td><td>Mahiga BSP</td><td>TUE, FRI · 8:00 AM</td><td>3 days ago</td><td><span class="badge red dot">BSP Inactive</span></td><td><div class="btn-group"><button class="tbl-btn view">View</button><button class="tbl-btn edit">Edit</button></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: ANALYTICS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-analytics">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--teal-light)"><span style="font-size:16px">📊</span></div><div class="kpi-label">Avg. CNN Confidence</div><div class="kpi-value">94%</div><div class="kpi-change up">Model v2.4</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--blue-light)"><span style="font-size:16px">🗺️</span></div><div class="kpi-label">GPS-tagged Reports</div><div class="kpi-value">99.6%</div><div class="kpi-change up">▲ Consistent</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--amber-light)"><span style="font-size:16px">⏱️</span></div><div class="kpi-label">Avg. Response Time</div><div class="kpi-value">4.2h</div><div class="kpi-change up">▲ 1.1h faster</div></div>
+      <div class="kpi-card"><div class="kpi-icon" style="background:var(--green-light)"><span style="font-size:16px">🏅</span></div><div class="kpi-label">Top Barangay</div><div class="kpi-value" style="font-size:16px">Labangon</div><div class="kpi-change up">95% compliance</div></div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Reports by Barangay</div></div>
+        <div class="panel-body">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Mambaling</span><span style="font-weight:600">211</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:100%;background:var(--teal)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Punta Princesa</span><span style="font-weight:600">184</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:87%;background:var(--teal-mid)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Bulacao</span><span style="font-weight:600">156</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:74%;background:var(--teal-mid)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Labangon</span><span style="font-weight:600">97</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:46%;background:var(--teal-mid)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Mahiga</span><span style="font-weight:600">48</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:23%;background:var(--border)"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Inspection Compliance Rate</div></div>
+        <div class="panel-body">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Labangon BSP</span><span style="font-weight:600;color:var(--green-dark)">95%</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:95%;background:var(--green)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Bulacao BSP</span><span style="font-weight:600;color:var(--green-dark)">90%</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:90%;background:var(--green)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Punta Princesa BSP</span><span style="font-weight:600;color:var(--amber-text)">80%</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:80%;background:var(--amber)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Mambaling BSP</span><span style="font-weight:600;color:var(--red-dark)">65%</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:65%;background:var(--red)"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px"><span style="color:var(--text-secondary)">Mahiga BSP</span><span style="font-weight:600;color:var(--red-dark)">50%</span></div><div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:50%;background:var(--red)"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: SYSTEM SETTINGS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-settings">
+    <div class="two-col">
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">⚙️ General Settings</div></div>
+          <div class="panel-body">
+            <div class="form-group"><div class="form-label">App Name</div><input class="form-input" value="CleanStream Enhanced v3.0"/></div>
+            <div class="form-group"><div class="form-label">City / LGU</div><input class="form-input" value="Cebu City, Philippines"/></div>
+            <div class="form-group"><div class="form-label">Default Language</div><select class="form-select"><option>English (Philippines)</option><option>Cebuano</option><option>Filipino</option></select></div>
+            <div class="form-group"><div class="form-label">Timezone</div><select class="form-select"><option>Asia/Manila (UTC+8)</option></select></div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:4px">
+              <button class="tbl-btn deactivate">Cancel</button>
+              <button class="tbl-btn approve" style="background:var(--teal);color:#fff">Save Changes</button>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🤖 AI / CNN Model Settings</div></div>
+          <div class="panel-body">
+            <div class="stat-row"><span class="stat-label">Current Model</span><span class="stat-val"><span class="badge teal">v2.4</span></span></div>
+            <div class="stat-row"><span class="stat-label">Accuracy</span><span class="stat-val">94%</span></div>
+            <div class="stat-row"><span class="stat-label">Waste types</span><span class="stat-val">5</span></div>
+            <div class="stat-row"><span class="stat-label">Last updated</span><span class="stat-val">Apr 1, 2026</span></div>
+            <div style="margin-top:12px;display:flex;gap:8px">
+              <button class="tbl-btn edit" style="flex:1">Upload New Model</button>
+              <button class="tbl-btn view" style="flex:1">View Training Logs</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🔔 Notification Settings</div></div>
+          <div class="panel-body">
+            <div style="display:flex;flex-direction:column;gap:12px">
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">BSP Inspection Alarms</div><div style="font-size:11px;color:var(--text-muted)">Push alert when patrol time is reached</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">Missed Patrol Alerts</div><div style="font-size:11px;color:var(--text-muted)">Alert admins after 30min grace period</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">Critical Report Auto-escalate</div><div style="font-size:11px;color:var(--text-muted)">Escalate hazardous reports immediately</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">Weekly Summary Email</div><div style="font-size:11px;color:var(--text-muted)">Send digest every Monday 8 AM</div></div><label class="toggle-switch"><input type="checkbox"><div class="toggle-slider"></div></label></div>
+              <div style="display:flex;align-items:center;justify-content:space-between"><div><div style="font-size:12px;font-weight:600;color:var(--text-primary)">New User Registration Alert</div><div style="font-size:11px;color:var(--text-muted)">Notify admin of new signups</div></div><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">🔐 Access Control</div></div>
+          <div class="panel-body">
+            <div class="stat-row"><span class="stat-label">Require Admin Approval</span><span class="stat-val"><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></span></div>
+            <div class="stat-row"><span class="stat-label">2FA for Admins</span><span class="stat-val"><label class="toggle-switch"><input type="checkbox" checked><div class="toggle-slider"></div></label></span></div>
+            <div class="stat-row"><span class="stat-label">Session Timeout</span><span class="stat-val"><select class="form-select" style="padding:4px 8px;width:90px"><option>8 hrs</option><option>4 hrs</option><option>24 hrs</option></select></span></div>
+            <div class="stat-row"><span class="stat-label">Max Login Attempts</span><span class="stat-val"><input class="form-input" value="5" style="width:60px;padding:4px 8px;text-align:center"/></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       SECTION: AUDIT LOGS
+  ══════════════════════════════════════ -->
+  <div class="content" id="section-audit">
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title">Audit Log</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <select class="form-select" style="width:150px;padding:6px 10px"><option>All Actions</option><option>User Management</option><option>Report Actions</option><option>System Changes</option></select>
+          <button class="topbar-btn outline">Export CSV</button>
+        </div>
+      </div>
+      <table class="data-table">
+        <thead><tr><th style="padding-left:16px">Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>IP Address</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-17 09:12:04</td><td>J. Dela Cruz <span class="badge purple" style="font-size:9px">SuperAdmin</span></td><td>User approved</td><td>Ana Lozada</td><td style="font-family:monospace;font-size:11px">180.191.x.x</td><td><span class="badge green">Success</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-17 08:55:21</td><td>A. Lozada <span class="badge purple" style="font-size:9px">Admin</span></td><td>Report resolved</td><td>#RPT-2026-1246</td><td style="font-family:monospace;font-size:11px">180.191.x.x</td><td><span class="badge green">Success</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-17 08:04:37</td><td>R. Lim <span class="badge amber" style="font-size:9px">Barangay</span></td><td>Inspection check-in</td><td>Checkpoint B</td><td style="font-family:monospace;font-size:11px">112.201.x.x</td><td><span class="badge green">Success</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-17 07:30:00</td><td>System</td><td>Missed patrol alert</td><td>Mambaling BSP</td><td style="font-family:monospace;font-size:11px">—</td><td><span class="badge amber">Alert sent</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-16 23:14:02</td><td>M. Reyes <span class="badge teal" style="font-size:9px">Citizen</span></td><td>Account registered</td><td>Self</td><td style="font-family:monospace;font-size:11px">175.176.x.x</td><td><span class="badge amber">Pending approval</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-16 18:22:11</td><td>J. Dela Cruz <span class="badge purple" style="font-size:9px">SuperAdmin</span></td><td>Model settings updated</td><td>CNN v2.4 config</td><td style="font-family:monospace;font-size:11px">180.191.x.x</td><td><span class="badge green">Success</span></td></tr>
+          <tr><td style="padding-left:16px;font-family:monospace;font-size:11px">2026-05-16 14:10:55</td><td>Unknown</td><td>Login failed</td><td>admin@cenro.gov</td><td style="font-family:monospace;font-size:11px">45.33.x.x</td><td><span class="badge red">Blocked</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- end .main -->
+
+<!-- ══════════════════════════════════════
+     MODALS
+══════════════════════════════════════ -->
+
+<!-- Add User Modal -->
+<div class="modal-overlay" id="modal-newuser">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add New User</div>
+      <div class="modal-close" onclick="closeModal('modal-newuser')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><div class="form-label">First Name</div><input class="form-input" placeholder="e.g. Maria"/></div>
+        <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" placeholder="e.g. Reyes"/></div>
+      </div>
+      <div class="form-group"><div class="form-label">Email Address</div><input class="form-input" type="email" placeholder="user@email.com"/></div>
+      <div class="form-row">
+        <div class="form-group"><div class="form-label">Role</div><select class="form-select"><option>Citizen</option><option>Barangay Personnel</option><option>Admin / CENRO</option></select></div>
+        <div class="form-group"><div class="form-label">Barangay</div><select class="form-select"><option>Punta Princesa</option><option>Labangon</option><option>Mambaling</option><option>Bulacao</option><option>Mahiga</option><option>CENRO Central</option></select></div>
+      </div>
+      <div class="form-group"><div class="form-label">Temporary Password</div><input class="form-input" type="password" placeholder="Auto-generated on save"/></div>
+      <div class="alert info" style="margin:0"><div class="alert-icon">ℹ️</div><div>User will receive an email verification link. Admin/Barangay accounts require approval before activation.</div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal('modal-newuser')">Cancel</button>
+      <button class="modal-btn primary">Create User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="modal-export">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Export Data</div>
+      <div class="modal-close" onclick="closeModal('modal-export')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Export Type</div><select class="form-select"><option>All Reports (CSV)</option><option>User List (CSV)</option><option>Inspection Logs (CSV)</option><option>Analytics Summary (PDF)</option></select></div>
+      <div class="form-row">
+        <div class="form-group"><div class="form-label">Date From</div><input class="form-input" type="date" value="2026-05-01"/></div>
+        <div class="form-group"><div class="form-label">Date To</div><input class="form-input" type="date" value="2026-05-17"/></div>
+      </div>
+      <div class="form-group"><div class="form-label">Barangay Filter</div><select class="form-select"><option>All Barangays</option><option>Punta Princesa</option><option>Labangon</option><option>Mambaling</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal('modal-export')">Cancel</button>
+      <button class="modal-btn primary">Download Export</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Modal -->
+<div class="modal-overlay" id="modal-notif">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Notifications</div>
+      <div class="modal-close" onclick="closeModal('modal-notif')">✕</div>
+    </div>
+    <div class="modal-body" style="padding:8px 0">
+      <div class="activity-list" style="padding:0 16px">
+        <div class="activity-item"><div class="activity-dot" style="background:var(--red-light)">🚨</div><div><div class="activity-text"><strong>Critical Report</strong> — Punta Princesa Bridge, 3.4 m³ hazardous waste</div><div class="activity-time">9 min ago · Requires action</div></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--amber-light)">⏰</div><div><div class="activity-text"><strong>Missed Patrol</strong> — Mambaling BSP did not check in for Checkpoint C</div><div class="activity-time">1 hr ago</div></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--blue-light)">👤</div><div><div class="activity-text"><strong>7 Pending Approvals</strong> — New user registrations awaiting review</div><div class="activity-time">3 hr ago</div></div></div>
+        <div class="activity-item"><div class="activity-dot" style="background:var(--teal-light)">🔒</div><div><div class="activity-text"><strong>Security Alert</strong> — Failed login attempt from unknown IP 45.33.x.x</div><div class="activity-time">Yesterday</div></div></div>
+      </div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <span style="font-size:11px;color:var(--teal);cursor:pointer;font-weight:600">Mark all as read</span>
+      <button class="modal-btn cancel" onclick="closeModal('modal-notif')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Barangay Modal -->
+<div class="modal-overlay" id="modal-newbrgy">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add Barangay Unit</div>
+      <div class="modal-close" onclick="closeModal('modal-newbrgy')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Barangay Name</div><input class="form-input" placeholder="e.g. Busay"/></div>
+      <div class="form-group"><div class="form-label">Lead BSP Officer</div><input class="form-input" placeholder="Full name"/></div>
+      <div class="form-group"><div class="form-label">Contact Email</div><input class="form-input" type="email" placeholder="bsp@brgy.ph"/></div>
+      <div class="form-group"><div class="form-label">Checkpoints</div><input class="form-input" type="number" value="1" min="1" max="10"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal('modal-newbrgy')">Cancel</button>
+      <button class="modal-btn primary">Create Unit</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Checkpoint Modal -->
+<div class="modal-overlay" id="modal-newcp">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add Monitoring Checkpoint</div>
+      <div class="modal-close" onclick="closeModal('modal-newcp')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><div class="form-label">Checkpoint Name</div><input class="form-input" placeholder="e.g. Checkpoint E"/></div>
+      <div class="form-group"><div class="form-label">Location Description</div><input class="form-input" placeholder="e.g. Busay River Crossing"/></div>
+      <div class="form-row">
+        <div class="form-group"><div class="form-label">Latitude</div><input class="form-input" placeholder="10.3157"/></div>
+        <div class="form-group"><div class="form-label">Longitude</div><input class="form-input" placeholder="123.8854"/></div>
+      </div>
+      <div class="form-group"><div class="form-label">Assigned Barangay BSP</div><select class="form-select"><option>Punta Princesa</option><option>Labangon</option><option>Mambaling</option><option>Bulacao</option><option>Mahiga</option></select></div>
+      <div class="form-row">
+        <div class="form-group"><div class="form-label">Schedule Days</div><input class="form-input" placeholder="e.g. MON, WED"/></div>
+        <div class="form-group"><div class="form-label">Time</div><input class="form-input" type="time" value="07:00"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-btn cancel" onclick="closeModal('modal-newcp')">Cancel</button>
+      <button class="modal-btn primary">Add Checkpoint</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── Navigation ───
+  const sections = ['dashboard','analytics','reports','users','barangays','checkpoints','settings','audit'];
+  const sectionTitles = {
+    dashboard: 'Dashboard <span class="topbar-sub">— Overview</span>',
+    analytics: 'Analytics <span class="topbar-sub">— System Insights</span>',
+    reports: 'All Reports <span class="topbar-sub">— Waste Incidents</span>',
+    users: 'User Management <span class="topbar-sub">— Accounts & Approvals</span>',
+    barangays: 'Barangay Units <span class="topbar-sub">— Service Points</span>',
+    checkpoints: 'Checkpoints <span class="topbar-sub">— Monitoring Locations</span>',
+    settings: 'System Settings <span class="topbar-sub">— Configuration</span>',
+    audit: 'Audit Logs <span class="topbar-sub">— System Activity</span>'
+  };
+
+  function showSection(name) {
+    sections.forEach(s => {
+      const el = document.getElementById('section-' + s);
+      if (el) el.classList.toggle('active', s === name);
+    });
+    document.getElementById('topbar-title').innerHTML = sectionTitles[name] || name;
+    document.querySelectorAll('.nav-item').forEach(el => {
+      el.classList.remove('active');
+      if (el.getAttribute('onclick') && el.getAttribute('onclick').includes("'" + name + "'")) {
+        el.classList.add('active');
+      }
+    });
+    window.scrollTo(0, 0);
+  }
+
+  // ─── Modals ───
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('open');
+    });
+  });
+
+  // ─── User tab filter ───
+  function switchUserTab(tab, el) {
+    document.querySelectorAll('#section-users .tab-item').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ─── Live clock in topbar ───
+  function updateClock() {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', hour12: true });
+    const dateStr = now.toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' });
+    const el = document.getElementById('live-clock');
+    if (el) el.textContent = dateStr + ' · ' + timeStr;
+  }
+
+  // Add clock element to topbar
+  window.addEventListener('DOMContentLoaded', function() {
+    const topbarActions = document.querySelector('.topbar-actions');
+    const clock = document.createElement('div');
+    clock.id = 'live-clock';
+    clock.style.cssText = 'font-size:11px;color:var(--text-muted);font-weight:500;min-width:130px;text-align:right';
+    topbarActions.insertBefore(clock, topbarActions.firstChild);
+    updateClock();
+    setInterval(updateClock, 60000);
+  });
+</script>
+</body>
+</html>
